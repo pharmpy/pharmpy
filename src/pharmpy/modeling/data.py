@@ -1602,9 +1602,11 @@ def _all_dependent_symbols(model: Model) -> set[str]:
 def _translate_nonmem_time_value(time):
     if ':' in time:
         components = time.split(':')
-        if len(components) != 2:
+        if len(components) not in (2, 3):
             raise DatasetError(f'Bad TIME format: {time}')
         hours = float(components[0]) + float(components[1]) / 60
+        if len(components) == 3:
+            hours += float(components[2]) / 3600
         return hours
     else:
         return float(time)

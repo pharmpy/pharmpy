@@ -574,6 +574,18 @@ def test_nmtran_time(load_example_model_for_test):
     assert m2.dataset is None
 
 
+def test_nmtran_time_with_seconds(load_example_model_for_test):
+    model = load_example_model_for_test('pheno')
+    df = model.dataset.iloc[:3].copy()
+    df['TIME'] = ['08:00:00', '08:00:30', '09:15']
+    di = model.datainfo
+    di = di.set_column(di['TIME'].replace(datatype='nmtran-time'))
+    model = model.replace(dataset=df, datainfo=di)
+
+    translated = translate_nmtran_time(model)
+    assert translated.dataset['TIME'].tolist() == pytest.approx([0, 30 / 3600, 1.25])
+
+
 def test_expand_additional_doses(load_model_for_test, testdata):
     model = load_model_for_test(testdata / 'nonmem' / 'models' / 'pef.mod')
     model = expand_additional_doses(model)
