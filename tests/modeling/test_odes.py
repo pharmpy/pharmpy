@@ -1368,6 +1368,22 @@ $TABLE ID TIME DV AMT WGT APGR PRED RES CWRES NPDE NOAPPEND
     assert re.search('K30 = CL/V', model.code)
 
 
+def test_first_order_absorption_after_transits(load_example_model_for_test):
+    model = load_example_model_for_test('pheno')
+    expected = set_transit_compartments(set_first_order_absorption(model), 3)
+    model = set_first_order_absorption(set_transit_compartments(model, 3))
+
+    odes = model.statements.ode_system
+    expected_odes = expected.statements.ode_system
+    assert odes.compartment_names == expected_odes.compartment_names
+    assert odes.dosing_compartments == expected_odes.dosing_compartments
+    for rate, expected_rate in zip(odes.compartmental_matrix, expected_odes.compartmental_matrix):
+        assert model.statements.before_odes.full_expression(rate) == (
+            expected.statements.before_odes.full_expression(expected_rate)
+        )
+    assert set_first_order_absorption(model).code == model.code
+
+
 def test_transits_absfo(load_model_for_test, testdata):
     model = create_basic_pk_model(administration="oral")
     model = set_transit_compartments(model, 2, keep_depot=False)

@@ -1417,7 +1417,17 @@ def set_first_order_absorption(model: Model) -> Model:
     remove_dose = False
     dose_admid = None
     if has_first_order_absorption(model) and not has_seq_zo_fo_absorption(model):
-        pass
+        transits = cs.find_transit_compartments(statements)
+        if transits:
+            last_transit = transits[-1]
+            destination, rate = cs.get_compartment_outflows(last_transit)[0]
+            if destination == cs.central_compartment:
+                cb = CompartmentalSystemBuilder(cs)
+                depot = Compartment.create('DEPOT')
+                cb.add_compartment(depot)
+                cb.remove_flow(last_transit, destination)
+                cb.add_flow(last_transit, depot, rate)
+                model = _set_depot_outflow(model, cb, depot, destination).update_source()
     else:
         depot = cs.find_depot(statements)
         dose_comp = cs.dosing_compartments[0]
@@ -2050,18 +2060,21 @@ def _add_first_order_absorption(
     to_comp = cb.set_lag_time(to_comp, Expr.integer(0))
     to_comp = cb.set_bioavailability(to_comp, Expr.integer(1))
 
+    return _set_depot_outflow(model, cb, depot, to_comp), depot
+
+
+def _set_depot_outflow(model, cb, depot, to_comp):
     mat_assign = model.statements.find_assignment('MAT')
     if mat_assign:
         mat_symb = mat_assign.symbol
     else:
         model, mat_symb = _add_parameter(model, 'MAT', _get_absorption_init(model, 'MAT'))
     cb.add_flow(depot, to_comp, 1 / mat_symb)
-    model = model.replace(
+    return model.replace(
         statements=model.statements.before_odes
         + CompartmentalSystem(cb)
         + model.statements.after_odes
     )
-    return model, depot
 
 
 def _get_min_value(x) -> float:
