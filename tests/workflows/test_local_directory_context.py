@@ -4,6 +4,7 @@
 
 import pytest
 
+from pharmpy.modeling import read_datainfo
 from pharmpy.tools import load_example_modelfit_results
 from pharmpy.workflows import LocalDirectoryContext, LocalModelDirectoryDatabase
 from pharmpy.workflows.hashing import ModelHash
@@ -53,6 +54,15 @@ def test_metadata(tmp_path):
     ctx.store_metadata(d)
     retd = ctx.retrieve_metadata()
     assert d == retd
+
+
+def test_datainfo_tool_input_metadata(tmp_path, testdata):
+    dataset = testdata / 'nonmem' / 'models' / 'moxo_simulated_amd.csv'
+    datainfo = read_datainfo(dataset.with_suffix('.datainfo')).replace(path=dataset)
+    ctx = LocalDirectoryContext(name='amd', ref=tmp_path)
+    ctx.store_metadata({'tool_options': {'input': datainfo}})
+    restored = ctx.retrieve_metadata()['tool_options']['input']
+    assert restored.to_json() == datainfo.to_json()
 
 
 def test_common_options(tmp_path):
