@@ -296,8 +296,10 @@ class Model(BaseModel):
         replace_dict = {}
 
         data_record = model.internals.control_stream.get_records('DATA')[0]
-        if data_record.filename == 'DUMMYPATH' or force:
-            datapath = model.datainfo.path
+        datapath = model.datainfo.path
+        if (data_record.filename == 'DUMMYPATH' or force) and (
+            datapath is not None or model.dataset is not None
+        ):
             if datapath is None:
                 dir_path = Path(model.name + ".csv") if path is None else path.parent
                 model = write_dataset(model, path=dir_path, force=force)
