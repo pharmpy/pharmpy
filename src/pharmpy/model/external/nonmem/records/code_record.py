@@ -140,7 +140,7 @@ class NMTranPrinter(sympy_printing.str.StrPrinter):
         else:
             return super()._print_Pow(expr, rational=rational)
 
-    def _print_Pi(self, expr):
+    def _print_Pi(self, expr):  # pyright: ignore [reportIncompatibleMethodOverride]
         return "4*ATAN(1)"
 
     def _do_infix(self, expr, op):
