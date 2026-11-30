@@ -17,6 +17,7 @@ from pharmpy.modeling import (
     add_covariate_effect,
     add_peripheral_compartment,
     convert_model,
+    create_basic_pd_model,
     create_basic_pk_model,
     create_joint_distribution,
     filter_dataset,
@@ -98,6 +99,15 @@ def test_write_model(testdata, load_model_for_test, tmp_path):
     model = load_model_for_test(testdata / 'nonmem' / 'minimal.mod')
     write_model(model, tmp_path / 'run1.mod')
     assert Path(tmp_path / 'run1.mod').is_file()
+
+
+def test_write_nonmem_model_without_dataset(tmp_path):
+    model = convert_model(create_basic_pd_model(), 'nonmem')
+    path = tmp_path / 'run1.mod'
+    written = write_model(model, path)
+    assert path.read_text(encoding='latin-1') == written.code
+    assert '$DATA file.csv' in written.code
+    assert list(tmp_path.iterdir()) == [path]
 
 
 def test_generate_model_code(testdata, load_model_for_test):
