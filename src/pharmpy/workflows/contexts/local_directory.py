@@ -17,7 +17,7 @@ from pharmpy.internals.fs.symlink import create_directory_symlink
 from pharmpy.internals.immutable import frozenmapping
 from pharmpy.internals.sort import sort_alphanum
 from pharmpy.mfl import ModelFeatures
-from pharmpy.model import Model
+from pharmpy.model import DataInfo, Model
 from pharmpy.workflows.hashing import ModelHash
 from pharmpy.workflows.results import ModelfitResults, Results
 
@@ -364,6 +364,8 @@ class MetadataJSONEncoder(json.JSONEncoder):
             # NOTE: This is only used by modelfit at the moment since we encode
             # models for other tools upstream.
             return o.name
+        elif isinstance(o, DataInfo):
+            return {**o.to_dict(), 'path': o.path, '__class__': 'DataInfo'}
         elif isinstance(o, ModelfitResults):
             return o.to_json()
         elif isinstance(o, (ModelFeatures, Path)):
@@ -378,6 +380,8 @@ class MetadataJSONDecoder(json.JSONDecoder):
         json.JSONDecoder.__init__(self, *args, object_hook=self.obj_hook, **kwargs)
 
     def obj_hook(self, obj):
+        if obj.get('__class__') == 'DataInfo':
+            return DataInfo.from_dict(obj)
         return obj
 
 
