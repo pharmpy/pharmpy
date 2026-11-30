@@ -140,6 +140,9 @@ class NMTranPrinter(sympy_printing.str.StrPrinter):
         else:
             return super()._print_Pow(expr, rational=rational)
 
+    def _print_Pi(self, expr):
+        return "4*ATAN(1)"
+
     def _do_infix(self, expr, op):
         return super()._print(expr.args[0]) + op + super()._print(expr.args[1])
 

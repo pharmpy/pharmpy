@@ -111,6 +111,7 @@ def S(x):
         ('$PRED CL = TAN(X) * EXP(Y)', S('CL'), sympy.tan(S('X')) * sympy.exp(S('Y'))),
         ('$PRED CL = DTAN(X) * DEXP(Y)', S('CL'), sympy.tan(S('X')) * sympy.exp(S('Y'))),
         ('$PRED CL = PTAN(X) * EXP(Y)', S('CL'), sympy.tan(S('X')) * sympy.exp(S('Y'))),
+        ('$PRED CL = 4*ATAN(1)', S('CL'), sympy.pi),
         (
             '$PRED K_ = ATAN(1) - ASIN(X)/ACOS(X)',
             S('K_'),
@@ -718,6 +719,11 @@ def test_statements_setter_add_from_sympy(parser, buf_original, sym, expression,
             '$PRED\nY = THETA(1) + ETA(1) + EPS(1)\n',
             Assignment.create(S('Z'), PHI(S('A') + S('B'))),
             '$PRED\nY = THETA(1) + ETA(1) + EPS(1)\nZ = PHI(A + B)\n',
+        ),
+        (
+            '$PRED\n',
+            Assignment.create(S('PI'), Expr.pi()),
+            '$PRED\nPI = 4*ATAN(1)\n',
         ),
     ],
 )
