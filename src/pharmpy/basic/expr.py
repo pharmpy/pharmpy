@@ -362,7 +362,7 @@ class Expr:
 
     @classmethod
     def pi(cls) -> Expr:
-        """The constant pi"""
+        """The constant pi."""
         return cls(symengine.pi)
 
     def __gt__(self, other) -> BooleanExpr:
