@@ -637,6 +637,8 @@ def build_timeline(td: TrialDesign) -> Timeline:
     idv_unit = td.independent_variable.properties.get("unit", None)
 
     for arm in td:
+        if len(arm) == 0:
+            continue
         # FIXME: Make these into properties
         admin_starts = [act.start_time for act in arm if isinstance(act, Administration)]
         arm_end = max(get_start_and_end_time(act)[1] for act in arm)
