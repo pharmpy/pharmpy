@@ -303,6 +303,7 @@ Results
     calculate_aic
     calculate_bic
     calculate_eta_shrinkage
+    calculate_grouped_iofv
     calculate_individual_parameter_statistics
     calculate_individual_shrinkage
     calculate_pk_parameters_statistics
