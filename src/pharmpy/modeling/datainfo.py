@@ -69,6 +69,7 @@ def create_nonmem_annotation(path_or_df):
     else:
         colnames = path_or_df.columns
 
+    date_columns = {'DATE', 'DAT1', 'DAT2', 'DAT3'}
     column_info = []
     for colname in colnames:
         colname = colname.replace('.', '_')  # pandas uses . to name mangle
@@ -79,12 +80,15 @@ def create_nonmem_annotation(path_or_df):
             var = DataVariable.create(colname, type='dv')
             info = ColumnInfo.create(colname, var)
         elif colname == 'TIME':
-            if not set(colnames).isdisjoint({'DATE', 'DAT1', 'DAT2', 'DAT3'}):
+            if not date_columns.isdisjoint(colnames):
                 datatype = 'nmtran-time'
             else:
                 datatype = 'float64'
             var = DataVariable.create(colname, type='idv', scale='ratio')
             info = ColumnInfo.create(colname, var, datatype=datatype)
+        elif colname in date_columns:
+            var = DataVariable.create(colname, scale='interval')
+            info = ColumnInfo.create(colname, var, datatype='nmtran-date')
         elif colname == 'EVID':
             var = DataVariable.create(colname, type='event', scale='nominal')
             info = ColumnInfo.create(colname, var)

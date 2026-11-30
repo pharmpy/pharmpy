@@ -574,6 +574,23 @@ def test_nmtran_time(load_example_model_for_test):
     assert m2.dataset is None
 
 
+@pytest.mark.parametrize(
+    'column,dates',
+    [
+        ('DATE', ['07/31/2026', '08/01/2026']),
+        ('DAT1', ['31/07/2026', '01/08/2026']),
+        ('DAT2', ['2026/07/31', '2026/08/01']),
+        ('DAT3', ['2026/31/07', '2026/01/08']),
+    ],
+)
+def test_infer_nmtran_date_across_midnight(column, dates):
+    df = pd.DataFrame({'ID': [1, 1], 'TIME': ['23:30', '00:30'], column: dates, 'DV': [1, 2]})
+    model = set_dataset(create_basic_pk_model('iv'), df, annotate_using='infer')
+    assert model.datainfo[column].datatype == 'nmtran-date'
+    translated = translate_nmtran_time(model)
+    assert translated.dataset['TIME'].tolist() == [0, 1]
+
+
 def test_nmtran_time_with_seconds(load_example_model_for_test):
     model = load_example_model_for_test('pheno')
     df = model.dataset.iloc[:3].copy()
