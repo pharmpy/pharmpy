@@ -413,6 +413,10 @@ def test_render_trial_design():
     td = TrialDesign.create([arm], independent_variable=idv, arm_variable=armvar)
     repr(td)
 
+    arm = Arm.create("Drug", 100, ())
+    td = TrialDesign.create([arm], independent_variable=idv, arm_variable=armvar)
+    repr(td)
+
     from pharmpy.model.trial_design import EmptyBlock
 
     block = EmptyBlock(23)
