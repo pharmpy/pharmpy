@@ -2,7 +2,7 @@
 ..
 .. SPDX-License-Identifier: CC-BY-4.0
 
-|badge1| |badge2| |badge3| |badge4| |badge5|
+|badge1| |badge2| |badge3| |badge4| |badge5| |badge6|
 
 
 .. |badge1| image:: https://img.shields.io/pypi/v/pharmpy-core.svg
@@ -20,6 +20,10 @@
 .. |badge5| image:: https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json
    :target: https://github.com/astral-sh/ruff
    :alt: Ruff
+
+.. |badge6| image:: https://img.shields.io/badge/REUSE-compliant-green.svg
+   :target: https://reuse.software
+
 
 .. _README:
 

@@ -962,7 +962,7 @@ def test_remove_iiv2(load_model_for_test, testdata, iiv_type, operation):
     assert model8.statements.find_assignment('Y') == model.statements.find_assignment('Y')
 
     # Check that exp(ETA + IOV) becomes exp(IOV) after removing iiv
-    model = load_model_for_test(testdata / 'nonmem/models/fviii6.mod')
+    model = load_model_for_test(testdata / 'nonmem/models/iov.mod')
     model = remove_iiv(model, 'CL')
     assert model.statements.find_assignment('CL') == Assignment(
         S('CL'), S('TVCL') * S('IOVCL').exp()
@@ -1041,7 +1041,7 @@ def test_remove_iov_no_iovs(load_model_for_test, testdata):
 
 
 def test_remove_iov_github_issues_538_and_561_1(load_model_for_test, testdata):
-    m = load_model_for_test(testdata / 'nonmem' / 'models' / 'fviii6.mod')
+    m = load_model_for_test(testdata / 'nonmem' / 'models' / 'iov.mod')
 
     m = remove_iov(m)
 
@@ -1049,7 +1049,7 @@ def test_remove_iov_github_issues_538_and_561_1(load_model_for_test, testdata):
 
 
 def test_remove_iov_github_issues_538_and_561_2(load_model_for_test, testdata):
-    m = load_model_for_test(testdata / 'nonmem' / 'models' / 'fviii6.mod')
+    m = load_model_for_test(testdata / 'nonmem' / 'models' / 'iov.mod')
 
     m = remove_iov(m, 'ETA_4')
 

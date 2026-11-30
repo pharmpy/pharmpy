@@ -36,7 +36,7 @@ def test_prop_alias(testdata, load_model_for_test):
 
 @pytest.mark.filterwarnings("ignore::UserWarning")
 def test_remove_sigma(testdata, load_model_for_test):
-    nmmodel = load_model_for_test(testdata / 'nonmem' / 'models' / 'fviii6.mod')
+    nmmodel = load_model_for_test(testdata / 'nonmem' / 'models' / 'error_model_w.mod')
     model = convert_model(nmmodel)
     assert "SIGMA_1_1" not in model.code
 
@@ -55,7 +55,7 @@ def test_dataset_modifications(testdata, load_model_for_test):
 
 @pytest.mark.filterwarnings("ignore::UserWarning")
 def test_w_error_model(testdata, load_model_for_test):
-    nmmodel = load_model_for_test(testdata / 'nonmem' / 'models' / 'fviii6.mod')
+    nmmodel = load_model_for_test(testdata / 'nonmem' / 'models' / 'error_model_w.mod')
     model = convert_model(nmmodel)
     model
     assert 'add_error <- sqrt(THETA_3**2)' in model.code
@@ -65,7 +65,7 @@ def test_w_error_model(testdata, load_model_for_test):
 
 @pytest.mark.filterwarnings("ignore::UserWarning")
 def test_omega_same(testdata, load_model_for_test):
-    nmmodel = load_model_for_test(testdata / 'nonmem' / 'models' / 'fviii6.mod')
+    nmmodel = load_model_for_test(testdata / 'nonmem' / 'models' / 'error_model_w.mod')
     model = convert_model(nmmodel)
     assert "IOV_CL_7" in model.parameters
     assert "IOV_V_7" in model.parameters

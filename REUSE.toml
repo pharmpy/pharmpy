@@ -84,6 +84,9 @@ path = [
   "tests/testdata/nonmem/modelfit_results/onePROB/oneEST/noSIM/UseCase7.lst",
   "tests/testdata/nonmem/modelfit_results/multPROB/multEST/withSIM/multprobmix_nm730.lst",
   "tests/testdata/nonmem/modelfit_results/onePROB/oneEST/noSIM/sparse_matrix_with_msfi.lst",
+  "src/pharmpy/internals/example_models/moxo.csv",
+  "tests/testdata/nonmem/models/iov.mod",
+  "tests/testdata/nonmem/models/error_model_w.mod",
 ]
 precedence = "override"
 SPDX-FileCopyrightText = "None"

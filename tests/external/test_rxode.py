@@ -51,14 +51,14 @@ def test_dataset_modifications(testdata, load_model_for_test):
 
 @pytest.mark.filterwarnings("ignore::UserWarning")
 def test_w_error_model(testdata, load_model_for_test):
-    nmmodel = load_model_for_test(testdata / 'nonmem' / 'models' / 'fviii6.mod')
+    nmmodel = load_model_for_test(testdata / 'nonmem' / 'models' / 'error_model_w.mod')
     model = convert_model(nmmodel)
     assert 'W <- sqrt(IPRED**2*THETA_4**2 + THETA_3**2)' in model.code
 
 
 @pytest.mark.filterwarnings("ignore::UserWarning")
 def test_omega_same(testdata, load_model_for_test):
-    nmmodel = load_model_for_test(testdata / 'nonmem' / 'models' / 'fviii6.mod')
+    nmmodel = load_model_for_test(testdata / 'nonmem' / 'models' / 'error_model_w.mod')
     model = convert_model(nmmodel)
     assert "IOV_CL_7" in model.parameters
     assert "IOV_V_7" in model.parameters
