@@ -313,6 +313,16 @@ def test_phi():
     assert Expr(float("inf")).phi()._sympy_() == Expr(1)
 
 
+def test_cos():
+    expr = Expr.integer(0).cos()
+    assert expr == Expr.integer(1)
+
+
+def test_pi():
+    expr = Expr.pi()
+    assert expr.cos() == Expr.integer(-1)
+
+
 def test_series():
     x = Expr.symbol('x')
     y = x.exp()

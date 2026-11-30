@@ -201,6 +201,9 @@ class Expr:
     def log(self) -> Expr:
         return Expr(symengine.log(self._expr))
 
+    def cos(self) -> Expr:
+        return Expr(symengine.cos(self._expr))
+
     def sqrt(self) -> Expr:
         return Expr(symengine.sqrt(self._expr))
 
@@ -356,6 +359,11 @@ class Expr:
     def count_if(cls, condition, group) -> Expr:
         """Function to increase and give count if condition is true."""
         return cls.function("count_if", (condition, group))
+
+    @classmethod
+    def pi(cls) -> Expr:
+        """The constant pi"""
+        return cls(symengine.pi)
 
     def __gt__(self, other) -> BooleanExpr:
         return BooleanExpr(sympy.StrictGreaterThan(self._expr, other))
