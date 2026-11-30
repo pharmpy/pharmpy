@@ -13,5 +13,5 @@ packaging==26.3
 platformdirs==4.14.8
 pluggy==1.7.0
 pyproject-api==1.12.6
-virtualenv==21.15.12
+virtualenv==21.15.13
 tomli==2.5.0
