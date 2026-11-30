@@ -44,6 +44,11 @@ from pharmpy.modeling import (
             '$ESTIMATION METHOD=ZERO INTER MAXEVAL=9990 PRINT=2 SADDLE_RESET=1',
         ),
         (
+            'foce',
+            {'evaluation': False, 'maximum_evaluations': 10},
+            '$ESTIMATION METHOD=COND INTER MAXEVAL=10 PRINT=2 POSTHOC',
+        ),
+        (
             'bayes',
             {'interaction': True},
             '$ESTIMATION METHOD=BAYES INTER MAXEVAL=9990 PRINT=2 POSTHOC',

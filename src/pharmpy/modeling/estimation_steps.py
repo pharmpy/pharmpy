@@ -66,7 +66,7 @@ def set_estimation_step(model: Model, method: MethodType, idx: int = 0, **kwargs
 
     d = kwargs
     d['method'] = method
-    if 'evaluation' in d:
+    if d.get('evaluation'):
         d['maximum_evaluations'] = None
     steps = model.execution_steps
     newstep = steps[idx].replace(**d)
