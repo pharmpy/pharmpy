@@ -38,12 +38,14 @@ def S(x):
         ('loglin', None, 'CONC'),
         ('linear', 'CONC', 'CONC'),
         ('linear', 'TIME', 'TIME'),
+        ('none', None, None),
     ],
 )
 def test_set_direct_effect(load_model_for_test, testdata, pd_model, variable, variable_name):
     model = load_model_for_test(testdata / "nonmem" / "pheno_pd.mod")
     model = set_direct_effect(model, pd_model, variable)
-    _test_effect_models(model, pd_model, Expr.symbol(variable_name), bool(variable))
+    symbol = Expr.symbol(variable_name) if variable_name else None
+    _test_effect_models(model, pd_model, symbol, bool(variable))
 
 
 def test_set_direct_effect_on_conc_variable(load_model_for_test, testdata):
@@ -159,12 +161,14 @@ def _test_effect_models(model, expr, variable, e_zero_protect, x50_name="EC_50",
         assert e_expr == emax
         if pkpd:
             assert sset.find_assignment(y_2) == Assignment.create(y_2, resp + resp * S("epsilon_p"))
-    else:  # expr == "loglin"
+    elif expr == "loglin":
         assert sset.find_assignment(e0) == Assignment.create(e0, S("POP_B"))
         assert sset.find_assignment(slope) == Assignment.create(slope, S("POP_SLOPE"))
         assert e_expr == slope * (variable + (e0 / slope).exp()).log()
         if pkpd:
             assert sset.find_assignment(y_2) == Assignment.create(y_2, resp + resp * S("epsilon_p"))
+    else:  # expr == "none"
+        assert sset.find_assignment("E") == Assignment.create(Expr.symbol("E"), 0)
 
 
 @pytest.mark.parametrize(

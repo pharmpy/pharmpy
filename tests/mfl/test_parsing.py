@@ -172,7 +172,15 @@ from pharmpy.mfl.parsing import parse
         (
             'DIRECTEFFECT(*)',
             DirectEffect,
-            [('LINEAR',), ('EMAX',), ('SIGMOID',), ('STEP',), ('LOGLIN',), ('EXP',)],
+            [
+                ('LINEAR',),
+                ('EMAX',),
+                ('SIGMOID',),
+                ('STEP',),
+                ('LOGLIN',),
+                ('EXP',),
+                ('NONE',),
+            ],
         ),
         ('INDIRECTEFFECT(LINEAR,PRODUCTION)', IndirectEffect, [('LINEAR', True)]),
         (

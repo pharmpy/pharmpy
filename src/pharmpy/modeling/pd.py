@@ -162,6 +162,9 @@ def set_direct_effect(model: Model, expr: PDTypes, variable: str | None = None) 
 
         .. math:: E = \text{slope} \cdot C^n
 
+    * No effect:
+
+        .. math: E = 0
 
     :math:`B` is the baseline effect
 
@@ -169,7 +172,7 @@ def set_direct_effect(model: Model, expr: PDTypes, variable: str | None = None) 
     ----------
     model : Model
         Pharmpy model
-    expr : {'linear', 'emax', 'sigmoid', 'step', 'loglin'}
+    expr : {'linear', 'emax', 'sigmoid', 'step', 'loglin', 'none'}
         Name of PD effect function.
     variable : str
         Name of variable to use (if None concentration will be used)
@@ -282,6 +285,9 @@ def _add_drug_effect(model: Model, expr: str, conc, zero_handled=True) -> Model:
         effect = s * (conc + (e0 / s).exp()).log()
         if not zero_handled:
             effect = _handle_zero(model, effect)
+    elif expr == "none":
+        effect = Expr.integer(0)
+
     else:
         raise ValueError(f'Unknown model "{expr}".')
 
