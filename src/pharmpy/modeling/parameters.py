@@ -364,18 +364,18 @@ def set_lower_bounds(model: Model, bounds: Mapping[str, float], strict: bool = T
 
 
 def fix_parameters(
-    model: Model, parameter_names: Iterable[str] | str, strict: bool = True
+    model: Model, parameter_names: Iterable[str] | str | None = None, strict: bool = True
 ) -> Model:
     """Fix parameters.
 
-    Fix all listed parameters
+    Fix all listed population parameters or by default all population parameters in the model.
 
     Parameters
     ----------
     model : Model
         Pharmpy model
-    parameter_names : list or str
-        one parameter name or a list of parameter names
+    parameter_names : list or str or None
+        One parameter name, a list of parameter names or None for all parameters.
     strict : bool
         Whether all parameters in input need to exist in the model. Default is True
 
@@ -405,6 +405,8 @@ def fix_parameters(
     """
     if isinstance(parameter_names, str):
         parameter_names = [parameter_names]
+    elif parameter_names is None:
+        parameter_names = model.parameters.names
     if strict:
         _check_input_params(model, parameter_names)
     params = model.parameters
@@ -428,18 +430,18 @@ def _check_input_params(model, parameter_names):
 
 
 def unfix_parameters(
-    model: Model, parameter_names: Iterable[str] | str, strict: bool = True
+    model: Model, parameter_names: Iterable[str] | str | None = None, strict: bool = True
 ) -> Model:
     """Unfix parameters.
 
-    Unfix all listed parameters
+    Unfix all listed population parameters or by default all population parameters in the model.
 
     Parameters
     ----------
     model : Model
         Pharmpy model
     parameter_names : list or str
-        one parameter name or a list of parameter names
+        One parameter name, a list of parameter names or None for all parameters.
     strict : bool
         Whether all parameters in input need to exist in the model. Default is True
 
@@ -471,6 +473,8 @@ def unfix_parameters(
     """
     if isinstance(parameter_names, str):
         parameter_names = [parameter_names]
+    elif parameter_names is None:
+        parameter_names = model.parameters.names
     if strict:
         _check_input_params(model, parameter_names)
     params = model.parameters

@@ -9,6 +9,7 @@ New features
 ============
 
 * Add :code:`modeling.get_placebo_arm_id`
+* Let :code:`fix_parameters` and :code:`unfix_parameters` without any parameters given fix or unfix all parameters.
 
 .. _2.4.0:
 

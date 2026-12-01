@@ -56,6 +56,7 @@ def test_fix_parameters(load_model_for_test, testdata):
     assert not model.parameters['THETA_1'].fix
     model = fix_parameters(model, ['THETA_1'])
     assert model.parameters['THETA_1'].fix
+    assert not model.parameters['OMEGA_1_1'].fix
 
     model = load_model_for_test(testdata / 'nonmem' / 'minimal.mod')
     assert not model.parameters['THETA_1'].fix
@@ -72,6 +73,10 @@ def test_fix_parameters(load_model_for_test, testdata):
     model = fix_parameters(model, ['x'], strict=False)
     assert params_before == model.parameters
 
+    model = load_model_for_test(testdata / 'nonmem' / 'minimal.mod')
+    m2 = fix_parameters(model)
+    assert m2.parameters.fix == {'THETA_1': True, 'OMEGA_1_1': True, 'SIGMA_1_1': True}
+
 
 def test_unfix_parameters(load_model_for_test, testdata):
     model = load_model_for_test(testdata / 'nonmem' / 'minimal.mod')
@@ -85,6 +90,11 @@ def test_unfix_parameters(load_model_for_test, testdata):
     assert model.parameters['THETA_1'].fix
     model = unfix_parameters(model, 'THETA_1')
     assert not model.parameters['THETA_1'].fix
+
+    model = load_model_for_test(testdata / 'nonmem' / 'minimal.mod')
+    m2 = fix_parameters(model)
+    m2 = unfix_parameters(m2)
+    assert m2.parameters.fix == {'THETA_1': False, 'OMEGA_1_1': False, 'SIGMA_1_1': False}
 
 
 def test_fix_or_unfix_parameters(load_model_for_test, testdata):
