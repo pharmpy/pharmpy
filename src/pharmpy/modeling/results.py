@@ -897,8 +897,8 @@ def calculate_grouped_iofv(model: Model, iofv: pd.Series, variable: str) -> pd.D
 
     The first value of variable for each individual in the model dataset is used to group the
     individual OFVs. The returned data frame will contain the number of individuals having the value (N),
-    the percentage of individuals (N_%), the sum of individual OFVs (iOFV_sum), the percentage of the
-    sum of individual OFVs (iOFV_sum_%) and the average iOFV in the group (iOFV_mean) for each group (index).
+    the percentage of individuals (N_%), the sum of individual OFVs (iOFV_sum)
+    and the average iOFV in the group (iOFV_mean) for each group (index).
 
     Parameters
     ----------
@@ -922,26 +922,24 @@ def calculate_grouped_iofv(model: Model, iofv: pd.Series, variable: str) -> pd.D
     >>> results = load_example_modelfit_results("pheno")
     >>> iofv = results.individual_ofv
     >>> calculate_grouped_iofv(model, iofv, "APGR")
-           N        N_%    iOFV_sum  iOFV_sum_%  iOFV_mean
+           N        N_%    iOFV_sum  iOFV_mean
     APGR
-    1.0    3   5.084746   41.747528    7.120797  13.915843
-    2.0    2   3.389831   19.933738    3.400060   9.966869
-    3.0    2   3.389831   16.816698    2.868392   8.408349
-    4.0    3   5.084746   15.111654    2.577566   5.037218
-    5.0    7  11.864407   84.419587   14.399290  12.059941
-    6.0    8  13.559322   78.427779   13.377278   9.803472
-    7.0   12  20.338983  109.946512   18.753369   9.162209
-    8.0   12  20.338983  125.005074   21.321879  10.417089
-    9.0    9  15.254237   84.660947   14.440458   9.406772
-    10.0   1   1.694915   10.206540    1.740910  10.206540
+    1.0    3   5.084746   41.747528  13.915843
+    2.0    2   3.389831   19.933738   9.966869
+    3.0    2   3.389831   16.816698   8.408349
+    4.0    3   5.084746   15.111654   5.037218
+    5.0    7  11.864407   84.419587  12.059941
+    6.0    8  13.559322   78.427779   9.803472
+    7.0   12  20.338983  109.946512   9.162209
+    8.0   12  20.338983  125.005074  10.417089
+    9.0    9  15.254237   84.660947   9.406772
+    10.0   1   1.694915   10.206540  10.206540
     """
 
-    ofv = iofv.sum()
     total_n = len(iofv)
 
     first = model.dataset.groupby("ID").first()
     df = iofv.groupby(first[variable]).agg(iOFV_sum="sum", iOFV_mean="mean", N="count")
-    df['iOFV_sum_%'] = (df['iOFV_sum'] / ofv) * 100.0
     df["N_%"] = (df["N"] / total_n) * 100.0
 
-    return df[["N", "N_%", "iOFV_sum", "iOFV_sum_%", "iOFV_mean"]]
+    return df[["N", "N_%", "iOFV_sum", "iOFV_mean"]]
