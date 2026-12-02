@@ -85,7 +85,7 @@ MFL support the following model features:
 |               | `effect`                       |                                                                    |
 +---------------+--------------------------------+--------------------------------------------------------------------+
 | DIRECTEFFECT  | :code:`LINEAR, EMAX, SIGMOID,  | Direct effect PD models                                            |
-|               | STEP, LOGLIN, EXP`             |                                                                    |
+|               | STEP, LOGLIN, EXP, NONE`       |                                                                    |
 +---------------+--------------------------------+--------------------------------------------------------------------+
 | EFFECTCOMP    | :code:`LINEAR, EMAX, SIGMOID,  | Effect compartment PD models                                       |
 |               | STEP, LOGLIN, EXP`             |                                                                    |
