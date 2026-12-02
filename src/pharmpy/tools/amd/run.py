@@ -125,7 +125,7 @@ def create_workflow(
     met_init : float
         Initial estimate for mean equilibration time (PKPD model)
     search_space : str
-        MFL for search space for structural and covariate model
+        MFL for search space for structural, IIV and covariate model
     lloq_method : str
         Method for how to remove LOQ data. See `transform_blq` for list of available methods
     lloq_limit : float
