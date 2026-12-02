@@ -46,6 +46,7 @@ def create_workflow(
     kpd_driver: Literal['ir', 'amount'] = 'ir',
     algorithm: Literal['stepwise', 'exhaustive_stepwise'] = 'stepwise',
     data_strategy: Literal['full', 'partial', 'fix'] = 'full',
+    search_space: str | None = None,
     results: ModelfitResults | None = None,
     strictness: str = "minimization_successful or (rounding_errors and sigdigs>=0.1)",
     parameter_uncertainty_method: Literal['SANDWICH', 'SMAT', 'RMAT', 'EFIM'] | None = None,
@@ -67,6 +68,8 @@ def create_workflow(
         Which search algorithm to use. Either 'stepwise' or 'exhaustive_stepwise'
     data_strategy : str
         Strategy for using the dataset: 'full', 'partial' or 'fix'
+    search_space : str | None
+        MFL for search space for drug effect models
     results : ModelfitResults (optional)
         Results to input model
     strictness : str
@@ -107,6 +110,7 @@ def create_workflow(
             parameter_uncertainty_method,
             data_strategy,
             type,
+            search_space,
         )
         wb.add_task(de_task, predecessors=base_output)
 
@@ -132,6 +136,7 @@ def create_workflow(
             parameter_uncertainty_method,
             data_strategy,
             type,
+            search_space,
         )
         wb.add_task(de_task)
 
@@ -154,6 +159,7 @@ def create_workflow(
             parameter_uncertainty_method,
             data_strategy,
             type,
+            search_space,
         )
         wb.add_task(de_task, predecessors=placebo_task)
 
@@ -287,16 +293,16 @@ def fix_thetas_and_omegas(me: ModelEntry) -> ModelEntry:
     return ModelEntry.create(model=model, modelfit_results=me.modelfit_results)
 
 
-def create_and_run_drug_effect_models(context, treatment_variable: str, data_strategy, type, mes):
+def create_and_run_drug_effect_models(
+    context, treatment_variable: str, data_strategy, type, search_space, mes
+):
     if isinstance(mes, ModelEntry):
         mes = [mes]
 
     if data_strategy == 'fix':
         mes = [fix_thetas_and_omegas(me) for me in mes]
 
-    n_models = 0
-    wb = WorkflowBuilder()
-    for baseme in mes:
+    if search_space is None:
         if type in {'pd', 'pkpd'}:
             mfl = ModelFeatures.create(
                 "DIRECTEFFECT([NONE,STEP,EMAX,SIGMOID,EXP,LOGLIN]);EFFECTCOMP([LINEAR,EMAX,SIGMOID,EXP,LOGLIN]);INDIRECTEFFECT([LINEAR,EMAX,SIGMOID], *)"
@@ -304,11 +310,18 @@ def create_and_run_drug_effect_models(context, treatment_variable: str, data_str
         else:
             # INDIRECTEFFECT not supported for KPD models
             mfl = ModelFeatures.create("DIRECTEFFECT([NONE, STEP, EMAX, SIGMOID,EXP,LOGLIN])")
-        if treatment_variable is None or not is_binary(baseme.model, treatment_variable):
+        if len(mes) > 0 and (
+            treatment_variable is None or not is_binary(mes[0].model, treatment_variable)
+        ):
             # If the driver is binary linear and step are the same model
             # so add linear if not binary
             mfl = mfl + ModelFeatures.create("DIRECTEFFECT(LINEAR)")
+    else:
+        mfl = ModelFeatures.create(search_space)
 
+    n_models = 0
+    wb = WorkflowBuilder()
+    for baseme in mes:
         for i, feature in enumerate(mfl, start=1):
             create_task = Task(
                 f'create_drug_effect_{i}',
@@ -326,7 +339,7 @@ def create_and_run_drug_effect_models(context, treatment_variable: str, data_str
 
     wb.gather(wb.output_tasks)
 
-    context.log_info(f"Running {n_models} drug_effect models.")
+    context.log_info(f"Running {n_models} drug effect models.")
 
     mes = context.call_workflow(Workflow(wb), "fit-drug_effect")
     return mes
@@ -339,10 +352,11 @@ def run_drug_effect_models(
     parameter_uncertainty_method,
     data_strategy,
     type,
+    search_space,
     baseme,
 ):
     mes = create_and_run_drug_effect_models(
-        context, treatment_variable, data_strategy, type, baseme
+        context, treatment_variable, data_strategy, type, search_space, baseme
     )
 
     rank_res = run_subtool(
@@ -366,10 +380,11 @@ def run_drug_effect_models_exhaustive(
     parameter_uncertainty_method,
     data_strategy,
     type,
+    search_space,
     basemes,
 ):
     mes = create_and_run_drug_effect_models(
-        context, treatment_variable, data_strategy, type, basemes
+        context, treatment_variable, data_strategy, type, search_space, basemes
     )
 
     rank_res = run_subtool(
@@ -472,6 +487,7 @@ def validate_input(
     type,
     treatment_variable,
     kpd_driver,
+    search_space,
     results,
     strictness,
     parameter_uncertainty_method,
@@ -494,3 +510,6 @@ def validate_input(
             raise ValueError(
                 f'Invalid values in column `{dvid_col.name}` for model type pkpd: got {sorted(dvid_values)} (valid values are 1 & 2)'
             )
+
+    if search_space is not None:
+        ModelFeatures.create(search_space)
