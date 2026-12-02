@@ -683,6 +683,18 @@ def results_summary(args):
         print()
 
 
+def results_sum_iofv(args):
+    """Subcommand to output grouped sums of iOFV."""
+
+    model, res = args.model
+    iofv = res.individual_ofv
+
+    from pharmpy.modeling import calculate_grouped_iofv
+
+    df = calculate_grouped_iofv(model, iofv, variable=args.column)
+    print(df.to_string())
+
+
 def check_input_path(path):
     """Resolves path to input file and checks existence.
 
@@ -1930,7 +1942,23 @@ parser_definition = [
                         'description': 'Print a summary of a model estimates to stdout.',
                         'parents': [args_input],
                         'func': results_summary,
-                    }
+                    },
+                },
+                {
+                    'sum_iofv': {
+                        'help': 'Calculate grouped sums of iOFVs',
+                        'description': 'Print a table of grouped sums of iOFVs for each value of a data column.',
+                        'parents': [args_model_input],
+                        'func': results_sum_iofv,
+                        'args': [
+                            {
+                                'name': '--column',
+                                'metavar': 'colname',
+                                'type': str,
+                                'help': 'Column name for grouping',
+                            },
+                        ],
+                    },
                 },
             ],
             'help': 'Result extraction and generation',
