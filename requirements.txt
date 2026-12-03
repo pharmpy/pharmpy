@@ -29,7 +29,7 @@ ipykernel==7.4.0
 ipython==9.19.1
 ipython_pygments_lexers==1.1.1
 ipywidgets==8.1.9
-itables==2.9.1
+itables==2.9.2
 jedi==0.20.1
 Jinja2==3.1.6
 jsonschema==4.26.0
