@@ -422,6 +422,16 @@ def test_render_trial_design():
     block = EmptyBlock(23)
     assert block.min_char_size == 0
 
+    adm = DataVariable.create("AMT", "dose", "ratio", properties={'unit': 'mg'})
+    dose1 = Bolus.create(100, admid=1)
+    dose2 = Bolus.create(200, admid=2)
+    admin1 = Administration.create(adm, dose1, 0.0, [0.0, 1.0])
+    admin2 = Administration.create(adm, dose2, 0.0, [0.0, 1.0])
+    arm = Arm.create("Arm", 50, (admin1, admin2))
+    idv = DataVariable.create("TIME", "idv", "ratio")
+    td = TrialDesign.create([arm], independent_variable=idv, arm_variable=armvar)
+    repr(td)
+
 
 @pytest.mark.parametrize(
     'arms,answer',
