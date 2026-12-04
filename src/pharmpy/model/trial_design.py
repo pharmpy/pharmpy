@@ -495,13 +495,23 @@ class TrialDesign(Sequence, Immutable):
         return header + main
 
     @property
-    def is_empty(self):
+    def is_empty(self) -> bool:
         if not self._arms:
             return True
         for arm in self._arms:
             if len(arm) > 0:
                 return False
         return True
+
+    @property
+    def admids(self) -> tuple[int, ...]:
+        """All administration IDs."""
+        admids = set()
+        for arm in self._arms:
+            for act in arm._activities:
+                if isinstance(act, Administration):
+                    admids.add(act.dose.admid)
+        return tuple(sorted(admids))
 
     def replace_arm(self, arm: Arm) -> TrialDesign:
         """Replace an Arm with an existing name.
@@ -609,14 +619,19 @@ def list_with_unit(x, unit=None):
     return s
 
 
-def create_administration_slot(admin, idv_unit, end) -> TimeSlot:
+def create_administration_slot(admin, idv_unit, end, admids) -> TimeSlot:
     start, _ = get_start_and_end_time(admin)
     unit = get_unit_string(admin)
     title = "Administration"
     if admin.is_placebo():
         footer = "Placebo"
     else:
-        footer = f"{float(admin.dose.amount):g}{unit} {admin.dose.__class__.__name__}"
+        if len(admids) > 1:
+            admid_text = f" admid={admin.dose.admid}"
+        else:
+            admid_text = ""
+
+        footer = f"{float(admin.dose.amount):g}{unit} {admin.dose.__class__.__name__}{admid_text}"
     content = list_with_unit(admin.time_points, idv_unit)
     slot = TimeSlot(start, end, title, footer, content)
     return slot
@@ -635,6 +650,7 @@ def create_observation_slot(obs, idv_unit) -> TimeSlot:
 def build_timeline(td: TrialDesign) -> Timeline:
     time_line = Timeline()
     idv_unit = td.independent_variable.properties.get("unit", None)
+    admids = td.admids
 
     for arm in td:
         if len(arm) == 0:
@@ -648,7 +664,9 @@ def build_timeline(td: TrialDesign) -> Timeline:
         next_admin = 0
         for act in arm:
             if isinstance(act, Administration):
-                slot = create_administration_slot(act, idv_unit, admin_end_times[next_admin])
+                slot = create_administration_slot(
+                    act, idv_unit, admin_end_times[next_admin], admids
+                )
                 next_admin += 1
             else:  # Observations
                 slot = create_observation_slot(act, idv_unit)

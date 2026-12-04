@@ -173,6 +173,7 @@ def add_administration(
     time_points: Sequence[float],
     start_time: float = 0.0,
     unit: str | None = None,
+    admid: int = 1,
 ) -> TrialDesign:
     """Add observations to an arm in a trial design.
 
@@ -192,6 +193,8 @@ def add_administration(
         Set a start_time to offset the time_points. Default 0.0
     unit : str | None
         Unit of the dose amount
+    admid : int
+        Administration ID in case of multiple routes of administration
 
     Returns
     -------
@@ -226,7 +229,7 @@ def add_administration(
     else:
         properties = {}
     datavar = DataVariable.create(name=variable, type="dose", properties=properties)
-    dose = Bolus(amount=Expr(amount), admid=1)
+    dose = Bolus(amount=Expr(amount), admid=admid)
     adm = Administration.create(
         variable=datavar, dose=dose, start_time=start_time, time_points=time_points
     )
