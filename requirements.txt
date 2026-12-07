@@ -19,7 +19,7 @@ debugpy==1.8.22
 decorator==5.3.2
 defusedxml==0.7.1
 distributed==2026.11.0
-docutils==0.22.4
+docutils==0.23.1
 executing==2.3.0
 fastjsonschema==2.22.3
 fsspec==2026.9.0
