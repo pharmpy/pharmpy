@@ -19,7 +19,7 @@ certifi==2026.11.20
 cffi==2.1.1
 charset-normalizer==3.5.3
 click==8.5.1
-cryptography==50.0.2
+cryptography==51.0.0
 docstring_parser_fork==0.0.16
 idna==3.20
 importlib-metadata==10.2.0
