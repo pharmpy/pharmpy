@@ -309,7 +309,7 @@ def create_and_run_drug_effect_models(
             )
         else:
             # INDIRECTEFFECT not supported for KPD models
-            mfl = ModelFeatures.create("DIRECTEFFECT([NONE, STEP, EMAX, SIGMOID,EXP,LOGLIN])")
+            mfl = ModelFeatures.create("DIRECTEFFECT([STEP, EMAX, SIGMOID,EXP,LOGLIN])")
         if len(mes) > 0 and (
             treatment_variable is None or not is_binary(mes[0].model, treatment_variable)
         ):
