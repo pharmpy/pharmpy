@@ -403,7 +403,8 @@ def run_drug_effect_models_exhaustive(
 
 def create_placebo_model(expr, op, i, baseme):
     base_model = baseme.model
-    model = set_initial_estimates(base_model, baseme.modelfit_results.parameter_estimates)
+
+    model = update_initial_estimates(base_model, baseme.modelfit_results)
     model = set_placebo_model(model, expr, op)
     if op == '*':
         txtop = 'mult'
