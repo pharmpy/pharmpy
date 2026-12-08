@@ -23,7 +23,7 @@ docutils==0.22.4
 executing==2.3.0
 fastjsonschema==2.22.3
 fsspec==2026.9.0
-idna==3.20
+idna==3.21
 imagesize==2.0.1
 ipykernel==7.4.0
 ipython==9.19.1
