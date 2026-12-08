@@ -22,7 +22,7 @@ class TerminalBroadcaster(Broadcaster):
         grid.add_column(ratio=3, overflow="fold")
         grid.add_column(ratio=2)
         grid.add_column(ratio=1)
-        grid.add_column(ratio=5)
+        grid.add_column(ratio=5, overflow="fold")
 
         datestr = date.strftime("%Y-%m-%d %H:%M:%S")
         sevstr = rich.text.Text(severity.upper())
