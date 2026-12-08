@@ -200,6 +200,7 @@ def start_pdsearch(context, input, type, kpd_driver, results) -> ModelEntry:
         except DatasetError as e:
             context.abort_workflow(f'Could not parse dataset: {e}')
         me = ModelEntry.create(model=model)
+    context.log_info("Running baseline model")
     return me
 
 
