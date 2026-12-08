@@ -32,9 +32,10 @@ from pharmpy.internals.immutable import Immutable, cache_method_no_args, frozenm
 from pharmpy.model.external import detect_model
 
 from .datainfo import AddColumn, AddRows, ColumnInfo, DataInfo
+from .distributions.symbolic import FiniteDistribution
 from .execution_steps import ExecutionSteps
 from .parameters import Parameters
-from .random_variables import RandomVariables
+from .random_variables import Distribution, RandomVariables
 from .statements import CompartmentalSystem, Statements
 
 
@@ -81,6 +82,7 @@ class Model(Immutable):
         initial_individual_estimates: pd.DataFrame | None = None,
         value_type: str | Expr = 'PREDICTION',
         description: str = '',
+        mixture: Distribution | None = None,
         internals: ModelInternals | None = None,
     ):
         self._name = name
@@ -97,6 +99,7 @@ class Model(Immutable):
         self._initial_individual_estimates = initial_individual_estimates
         self._value_type = value_type
         self._description = description
+        self._mixture = mixture
         self._internals = internals
 
     @classmethod
@@ -114,6 +117,7 @@ class Model(Immutable):
         initial_individual_estimates: pd.DataFrame | None = None,
         value_type: str | Expr = 'PREDICTION',
         description: str = '',
+        mixture: Distribution | None = None,
         internals: ModelInternals | None = None,
     ) -> Self:
         Model._canonicalize_name(name)
@@ -125,6 +129,8 @@ class Model(Immutable):
         value_type = Model._canonicalize_value_type(value_type)
         if not isinstance(datainfo, DataInfo):
             raise TypeError("model.datainfo must be of DataInfo type")
+
+        Model._canonicalize_mixture(mixture)
 
         if dataset is not None:
             datainfo = update_datainfo(datainfo, dataset)
@@ -154,6 +160,7 @@ class Model(Immutable):
             initial_individual_estimates=ind_inits,
             dataset=dataset,
             datainfo=datainfo,
+            mixture=mixture,
         )
 
     ALLOWED_VALUE_TYPE_STRINGS = ('PREDICTION', 'LIKELIHOOD', '-2LL')
@@ -234,6 +241,11 @@ class Model(Immutable):
     def _canonicalize_name(name: str) -> None:
         if not isinstance(name, str):
             raise TypeError("Name of a model has to be of string type")
+
+    @staticmethod
+    def _canonicalize_mixture(mixture: Distribution | None) -> None:
+        if mixture is not None and not isinstance(mixture, Distribution):
+            raise TypeError("model.mixture must be of Distribution type")
 
     @staticmethod
     def _canonicalize_dependent_variables(
@@ -440,6 +452,12 @@ class Model(Immutable):
         else:
             initial_individual_estimates = self.initial_individual_estimates
 
+        if 'mixture' in kwargs:
+            mixture = kwargs.pop('mixture')
+            Model._canonicalize_mixture(mixture)
+        else:
+            mixture = None
+
         if len(kwargs) != 0:
             raise ValueError(f'Invalid keywords given : {[key for key in kwargs]}')
 
@@ -460,6 +478,7 @@ class Model(Immutable):
             description=description,
             internals=internals,
             observation_transformation=observation_transformation,
+            mixture=mixture,
         )
 
     def __eq__(self, other):
@@ -519,7 +538,8 @@ class Model(Immutable):
                 return False
         if self.datainfo != other.datainfo:
             return False
-        return self.value_type == other.value_type
+
+        return self._mixture == other._mixture and self.value_type == other.value_type
 
     @cache_method_no_args
     def __hash__(self):
@@ -536,6 +556,7 @@ class Model(Immutable):
                 self._datainfo,
                 dataset_hash,
                 self._value_type,
+                self._mixture,
             )
         )
 
@@ -552,7 +573,7 @@ class Model(Immutable):
         value_type = (
             self._value_type if isinstance(self._value_type, str) else self._value_type.serialize()
         )
-        return {
+        d = {
             'parameters': self._parameters.to_dict(),
             'random_variables': self._random_variables.to_dict(),
             'statements': self._statements.to_dict(),
@@ -563,6 +584,10 @@ class Model(Immutable):
             'observation_transformation': obstrans,
             'initial_individual_estimates': ie,
         }
+        if self._mixture is not None:
+            d['mixture'] = self._mixture.to_dict()
+
+        return d
 
     @classmethod
     def from_dict(cls, d: dict[str, Any]) -> Model:
@@ -581,6 +606,11 @@ class Model(Immutable):
             if d['value_type'] in Model.ALLOWED_VALUE_TYPE_STRINGS
             else Expr.deserialize(d['value_type'])
         )
+        mixture = d.get('mixture', None)
+        if mixture is not None:
+            # Assume a FiniteDistribution for now
+            mixture = FiniteDistribution.from_dict(mixture)
+
         return cls(
             parameters=Parameters.from_dict(d['parameters']),
             random_variables=RandomVariables.from_dict(d['random_variables']),
@@ -591,6 +621,7 @@ class Model(Immutable):
             dependent_variables=frozenmapping(depvars),
             observation_transformation=frozenmapping(obstrans),
             initial_individual_estimates=ie,
+            mixture=mixture,
         )
 
     def __repr__(self):
@@ -678,6 +709,11 @@ class Model(Immutable):
     def initial_individual_estimates(self) -> pd.DataFrame | None:
         """Initial estimates for individual parameters."""
         return self._initial_individual_estimates
+
+    @property
+    def mixture(self) -> Distribution | None:
+        """Mixture distribution."""
+        return self._mixture
 
     @property
     def internals(self) -> ModelInternals | None:

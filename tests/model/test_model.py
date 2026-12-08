@@ -22,6 +22,7 @@ from pharmpy.model import (
     get_and_check_odes,
     is_defined,
 )
+from pharmpy.model.distributions.symbolic import FiniteDistribution
 from pharmpy.model.external.nonmem.dataset import read_nonmem_dataset
 from pharmpy.model.model import ModelInternals
 from pharmpy.modeling import convert_model, create_basic_pk_model, create_symbol
@@ -451,3 +452,16 @@ def test_initial_individual_estimates(load_model_for_test, testdata):
     inits = pd.DataFrame(1.0, index=ids, columns=['x', 'ETA_2'])
     with pytest.raises(ValueError):
         model.replace(initial_individual_estimates=inits)
+
+
+def test_mixture(load_example_model_for_test):
+    model = load_example_model_for_test('pheno')
+    mixprob = Parameter.create('MIXPROB', 0.1)
+    dist = FiniteDistribution.create("MIX", "MIX", {1: mixprob.symbol, 2: 1 - mixprob.symbol})
+    m2 = model.replace(mixture=dist, parameters=model.parameters + mixprob)
+    assert m2.mixture == dist
+    assert model != m2
+    assert Model.from_dict(m2.to_dict()) == m2
+
+    with pytest.raises(TypeError):
+        model.replace(mixture=23)
