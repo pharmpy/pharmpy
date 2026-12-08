@@ -206,6 +206,8 @@ def start_pdsearch(context, input, type, kpd_driver, results) -> ModelEntry:
 def create_base_model(type, dataset, kpd_driver):
     if type == 'pd':
         model = create_basic_pd_model(dataset)
+        model = set_name(model, "start")
+        model = set_description(model, "BASELINE(CONST)")
     else:
         model = create_basic_kpd_model(dataset, driver=kpd_driver)
     model = set_proportional_error_model(model, zero_protection=False)
