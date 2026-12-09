@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: LGPL-3.0-or-later
 
-from collections.abc import Iterator, Sequence
+from collections.abc import Hashable, Iterator, Sequence
 from typing import Literal
 
 C = Literal[-1, 0, 1]
@@ -75,3 +75,81 @@ def _diff[T](
     else:
         yield from _diff(c, x, y, i - 1, j)
         yield -1, x[i]
+
+
+def _lcs_match_pairs[T: Hashable](a: list[T], b: list[T]) -> list[tuple[int, int]]:
+    """Return index pairs (i, j) for one Longest Common Subsequence of a and b."""
+    m, n = len(a), len(b)
+    dp = [[0] * (n + 1) for _ in range(m + 1)]
+
+    for i in range(m - 1, -1, -1):
+        for j in range(n - 1, -1, -1):
+            if a[i] == b[j]:
+                dp[i][j] = 1 + dp[i + 1][j + 1]
+            else:
+                dp[i][j] = max(dp[i + 1][j], dp[i][j + 1])
+
+    matches: list[tuple[int, int]] = []
+    i = j = 0
+    while i < m and j < n:
+        if a[i] == b[j]:
+            matches.append((i, j))
+            i += 1
+            j += 1
+        elif dp[i + 1][j] >= dp[i][j + 1]:
+            i += 1
+        else:
+            j += 1
+
+    return matches
+
+
+def merge_multi_diff_sequence[T: Hashable](
+    lists: list[list[T]],
+) -> list[tuple[T, list[int]]]:
+    """Merge n ordered lists of hashable items into one sequence.
+
+    Uses LCS alignment.
+
+    Returns a list of (item, present_in)
+    """
+    if not lists:
+        return []
+
+    merged: list[tuple[T, set[int]]] = [(item, {0}) for item in lists[0]]
+
+    for k in range(1, len(lists)):
+        other = lists[k]
+        base_items = [item for item, _ in merged]
+        matches = _lcs_match_pairs(base_items, other)
+
+        next_merged: list[tuple[T, set[int]]] = []
+        idx_a = 0
+        idx_b = 0
+
+        for match_a, match_b in matches:
+            while idx_a < match_a:
+                next_merged.append(merged[idx_a])
+                idx_a += 1
+
+            while idx_b < match_b:
+                next_merged.append((other[idx_b], {k}))
+                idx_b += 1
+
+            item, present = merged[idx_a]
+            present.add(k)
+            next_merged.append((item, present))
+            idx_a += 1
+            idx_b += 1
+
+        while idx_a < len(merged):
+            next_merged.append(merged[idx_a])
+            idx_a += 1
+
+        while idx_b < len(other):
+            next_merged.append((other[idx_b], {k}))
+            idx_b += 1
+
+        merged = next_merged
+
+    return [(item, sorted(present)) for item, present in merged]
