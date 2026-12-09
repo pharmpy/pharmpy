@@ -19,6 +19,7 @@ from pharmpy.model import (
     AddRows,
     Assignment,
     DataInfo,
+    Distribution,
     EstimationStep,
     ExecutionSteps,
     Ignore,
@@ -54,6 +55,7 @@ from .update import (
     update_estimation,
     update_initial_individual_estimates,
     update_input,
+    update_mixture,
     update_name_of_tables,
     update_random_variables,
     update_sizes,
@@ -75,6 +77,7 @@ class NONMEMModelInternals(ModelInternals):
     old_initial_individual_estimates: pd.DataFrame | None
     old_datainfo: DataInfo
     old_dependent_variables: frozenmapping[Expr, int]
+    old_mixture: Distribution | None
     compartment_map: dict[str, int] | None
     name_map: dict[str, str]
 
@@ -250,12 +253,16 @@ class Model(BaseModel):
         if model._name != model.internals.old_name:
             cs = update_name_of_tables(cs, model._name)
 
+        if model._mixture != model.internals.old_mixture:
+            cs = update_mixture(cs, model._mixture)
+
         new_internals = model.internals.replace(
             control_stream=cs,
             old_description=model._description,
             old_execution_steps=model._execution_steps,
             old_datainfo=model._datainfo,
             old_statements=model._statements,
+            old_mixture=model._mixture,
         )
         model = model.replace(internals=new_internals)
 
@@ -449,6 +456,7 @@ def make_model(
         old_initial_individual_estimates=init_etas,
         old_datainfo=old_datainfo,
         old_dependent_variables=dependent_variables,
+        old_mixture=None,
         compartment_map=comp_map,
         name_map=name_map,
     )

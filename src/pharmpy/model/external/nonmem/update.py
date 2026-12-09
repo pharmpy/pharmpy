@@ -2378,6 +2378,22 @@ def add_dummy_dv(model: Model) -> Model:
     return model
 
 
+def update_mixture(cs, mixture):
+    """Update $MIX."""
+    old_mix = cs.get_records('MIX')
+    cs = cs.remove_records(old_mix)
+
+    probs = mixture.probabilities
+
+    code = f'$MIX\nNSPOP = {len(probs)}\n'
+    for key, value in probs.items():
+        code += f'P({key}) = {value}\n'
+
+    mix = create_record(code)
+    cs = cs.insert_record(mix)
+    return cs
+
+
 def update_input(control_stream, model: Model, keep_dataset: bool):
     """Update $INPUT.
 
