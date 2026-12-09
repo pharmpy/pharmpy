@@ -27,7 +27,7 @@ idna==3.21
 imagesize==2.0.1
 ipykernel==7.4.0
 ipython==9.19.1
-ipython_pygments_lexers==1.1.1
+ipython_pygments_lexers==1.2.0
 ipywidgets==8.1.9
 itables==2.9.2
 jedi==0.20.1
