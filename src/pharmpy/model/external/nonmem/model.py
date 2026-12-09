@@ -254,7 +254,7 @@ class Model(BaseModel):
             cs = update_name_of_tables(cs, model._name)
 
         if model._mixture != model.internals.old_mixture:
-            cs = update_mixture(cs, model._mixture)
+            cs = update_mixture(cs, model._mixture, trans)
 
         new_internals = model.internals.replace(
             control_stream=cs,

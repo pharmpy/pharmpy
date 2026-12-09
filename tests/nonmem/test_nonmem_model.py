@@ -17,6 +17,7 @@ from pharmpy.model import (
     Drop,
     EstimationStep,
     ExecutionSteps,
+    FiniteDistribution,
     Ignore,
     Model,
     ModelSyntaxError,
@@ -1665,3 +1666,15 @@ def test_update_rate_column(testdata, load_model_for_test):
     model = set_zero_order_absorption(model)
     model = model.replace(dataset=original_dataset).update_source()
     assert 'RATE' in model.datainfo.names
+
+
+def test_mixture(load_example_model_for_test):
+    model = load_example_model_for_test('pheno')
+    mixprob = Parameter.create('MIXPROB', 0.1)
+    dist = FiniteDistribution.create("MIXNUM", "IIV", {1: mixprob.symbol, 2: 1 - mixprob.symbol})
+    m2 = model.replace(mixture=dist, parameters=model.parameters + mixprob)
+    m2 = m2.update_source()
+
+    mix = m2.internals.control_stream.get_records('MIX')
+    assert len(mix) == 1
+    assert str(mix[0]) == "$MIX\nNSPOP = 2\nP(1) = THETA(4)\nP(2) = 1 - THETA(4)\n\n"

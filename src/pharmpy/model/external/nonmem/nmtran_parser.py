@@ -72,6 +72,7 @@ default_record_order = [
     'PRED',
     'DES',
     'ERROR',
+    'MIX',
     'THETA',
     'OMEGA',
     'SIGMA',

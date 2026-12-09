@@ -416,6 +416,12 @@ class Model(Immutable):
         else:
             statements = self.statements
 
+        if 'mixture' in kwargs:
+            mixture = kwargs.pop('mixture')
+            Model._canonicalize_mixture(mixture)
+        else:
+            mixture = self._mixture
+
         if 'dependent_variables' in kwargs:
             dependent_variables = Model._canonicalize_dependent_variables(
                 kwargs['dependent_variables'], statements
@@ -451,12 +457,6 @@ class Model(Immutable):
             kwargs.pop('initial_individual_estimates')
         else:
             initial_individual_estimates = self.initial_individual_estimates
-
-        if 'mixture' in kwargs:
-            mixture = kwargs.pop('mixture')
-            Model._canonicalize_mixture(mixture)
-        else:
-            mixture = None
 
         if len(kwargs) != 0:
             raise ValueError(f'Invalid keywords given : {[key for key in kwargs]}')

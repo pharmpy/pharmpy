@@ -2378,7 +2378,7 @@ def add_dummy_dv(model: Model) -> Model:
     return model
 
 
-def update_mixture(cs, mixture):
+def update_mixture(cs, mixture, trans):
     """Update $MIX."""
     old_mix = cs.get_records('MIX')
     cs = cs.remove_records(old_mix)
@@ -2387,7 +2387,8 @@ def update_mixture(cs, mixture):
 
     code = f'$MIX\nNSPOP = {len(probs)}\n'
     for key, value in probs.items():
-        code += f'P({key}) = {value}\n'
+        code += f'P({key}) = {value.subs(trans)}\n'
+    code += "\n"
 
     mix = create_record(code)
     cs = cs.insert_record(mix)
