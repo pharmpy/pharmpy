@@ -1672,7 +1672,10 @@ def test_mixture(load_example_model_for_test):
     model = load_example_model_for_test('pheno')
     mixprob = Parameter.create('MIXPROB', 0.1)
     dist = FiniteDistribution.create("MIXNUM", "IIV", {1: mixprob.symbol, 2: 1 - mixprob.symbol})
-    m2 = model.replace(mixture=dist, parameters=model.parameters + mixprob)
+    a = Assignment.create("X", "MIXNUM")
+    m2 = model.replace(
+        mixture=dist, parameters=model.parameters + mixprob, statements=model.statements + a
+    )
     m2 = m2.update_source()
 
     mix = m2.internals.control_stream.get_records('MIX')

@@ -136,7 +136,7 @@ class Model(Immutable):
             datainfo = update_datainfo(datainfo, dataset)
 
         statements = Model._canonicalize_statements(
-            statements, parameters, random_variables, datainfo
+            statements, parameters, random_variables, datainfo, mixture
         )
         Model._check_symbol_names(datainfo, statements)
         dvs = Model._canonicalize_dependent_variables(dependent_variables, statements)
@@ -211,6 +211,7 @@ class Model(Immutable):
         params: Parameters,
         rvs: RandomVariables,
         datainfo: DataInfo,
+        mixture: Distribution | None,
     ) -> Statements:
         if statements is None:
             return Statements()
@@ -220,6 +221,9 @@ class Model(Immutable):
         defined_symbols = (
             set(datainfo.symbols) | set(rvs.symbols) | set(params.symbols) | {Expr.symbol("NaN")}
         )
+        if mixture is not None:
+            defined_symbols.add(Expr.symbol(mixture.names[0]))
+
         # Adding t to fix solved ODE-systems
         defined_symbols.add(Expr.symbol('t'))
         if statements.ode_system is not None:
@@ -407,20 +411,20 @@ class Model(Immutable):
             if new_provenance or not new_datainfo:
                 datainfo = datainfo.replace(path=None)
 
-        # Has to be checked after datainfo is updated since it looks for symbols in datainfo as well
-        if 'statements' in kwargs:
-            statements = Model._canonicalize_statements(
-                kwargs['statements'], parameters, random_variables, datainfo
-            )
-            kwargs.pop('statements')
-        else:
-            statements = self.statements
-
         if 'mixture' in kwargs:
             mixture = kwargs.pop('mixture')
             Model._canonicalize_mixture(mixture)
         else:
             mixture = self._mixture
+
+        # Has to be checked after datainfo is updated since it looks for symbols in datainfo as well
+        if 'statements' in kwargs:
+            statements = Model._canonicalize_statements(
+                kwargs['statements'], parameters, random_variables, datainfo, mixture
+            )
+            kwargs.pop('statements')
+        else:
+            statements = self.statements
 
         if 'dependent_variables' in kwargs:
             dependent_variables = Model._canonicalize_dependent_variables(
