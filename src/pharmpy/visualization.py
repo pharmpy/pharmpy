@@ -40,7 +40,6 @@ def scatter_plot_correlation(df, x, y, tooltip_columns=None, title=""):
         .properties(
             title=title,
         )
-        .interactive()
     )
 
     line = (
@@ -50,10 +49,9 @@ def scatter_plot_correlation(df, x, y, tooltip_columns=None, title=""):
             alt.X(x),
             alt.Y(y),
         )
-        .interactive()
     )
 
-    plot = chart + line
+    plot = (chart + line).interactive()
 
     plot = plot.configure_title(fontSize=16)
     plot = plot.configure_axis(labelFontSize=12, titleFontSize=14)
