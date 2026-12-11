@@ -162,6 +162,7 @@ from .math import (
     calculate_se_from_prec,
 )
 from .metabolite import add_metabolite, has_presystemic_metabolite
+from .mixtures import merge_models_into_mixture
 from .odes import (
     add_bioavailability,
     add_individual_parameter,
@@ -453,6 +454,7 @@ __all__ = [
     'load_example_model',
     'make_declarative',
     'map_eta_parameters',
+    'merge_models_into_mixture',
     'mu_reference_model',
     'omit_data',
     'plot_abs_cwres_vs_ipred',

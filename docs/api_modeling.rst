@@ -252,6 +252,7 @@ Other model types
 
     add_metabolite
     has_presystemic_metabolite
+    merge_models_into_mixture
     set_tmdd
 
 ODEs
