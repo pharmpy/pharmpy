@@ -144,9 +144,11 @@ def test_boolean_operators(expr, alternative):
     assert expr == alternative
 
 
-def test_true():
+def test_boolean_atoms():
     expr = BooleanExpr.true()
     assert expr._sympy_() == sympy.true
+    expr = BooleanExpr.false()
+    assert expr._sympy_() == sympy.false
 
 
 def test_boolean_expr_free_symbols():

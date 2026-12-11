@@ -487,6 +487,10 @@ class BooleanExpr:
     def true(cls) -> BooleanExpr:
         return cls(sympy.true)
 
+    @classmethod
+    def false(cls) -> BooleanExpr:
+        return cls(sympy.false)
+
     def unicode(self) -> str:
         return ExprPrinter().doprint(sympy.sympify(self._expr))
 
