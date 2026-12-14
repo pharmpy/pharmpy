@@ -32,7 +32,7 @@ from pharmpy.modeling import (
 from .error import set_proportional_error_model
 from .odes import add_individual_parameter, set_initial_estimates
 
-PDTypes = Literal['linear', 'emax', 'sigmoid', 'step', 'loglin', 'exp']
+PDTypes = Literal['linear', 'emax', 'sigmoid', 'step', 'loglin', 'exp', 'none']
 
 
 def add_effect_compartment(model: Model, expr: PDTypes, variable: str | None = None) -> Model:
@@ -609,7 +609,9 @@ def set_baseline_effect(model: Model, expr: str = 'const') -> Model:
 
 def set_placebo_model(
     model: Model,
-    expr: Literal['linear', 'exp_decrease', 'tmax', 'exp_approach_to_new_SS', 'inverse_bateman'],
+    expr: Literal[
+        'linear', 'exp_decrease', 'tmax', 'exp_approach_to_new_SS', 'inverse_bateman', 'none'
+    ],
     operator: Literal['*', '+', 'prop'] = '*',
 ) -> Model:
     r"""Add a placebo or disease progression effect to a model.
@@ -635,6 +637,10 @@ def set_placebo_model(
     * inverse_bateman
 
         .. math:: E = B \cdot (e^{-\frac{t}{t_{rec}}} - e^{-\frac{t}{t_{on}}})
+
+    * no placebo-disease progression
+
+        .. math:: R = B + 0
 
     :math:`B` is the baseline effect
 
@@ -723,6 +729,12 @@ def set_placebo_model(
         model = add_individual_parameter(model, t_rec.name, init=0.1)
         passign_expr = (-idv / t_rec).exp() - (-idv / t_on).exp()
         rassign_expr = old_rassign_expr * P
+    elif expr == 'none':
+        if operator == '*':
+            passign_expr = Expr.integer(1)
+        else:
+            passign_expr = Expr.integer(0)
+        rassign_expr = operate(old_rassign_expr, P, operator)
     else:
         raise ValueError(f"Unknown placebo model {expr}")
 
