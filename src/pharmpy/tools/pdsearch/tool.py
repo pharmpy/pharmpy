@@ -365,8 +365,8 @@ def run_drug_effect_models(
     rank_res = run_subtool(
         tool_name='modelrank',
         ctx=context,
-        models=[me.model for me in mes] + [baseme.model],
-        results=[me.modelfit_results for me in mes] + [baseme.modelfit_results],
+        models=[me.model for me in mes],
+        results=[me.modelfit_results for me in mes],
         ref_model=baseme.model,
         rank_type='bic_mixed',
         strictness=strictness,
