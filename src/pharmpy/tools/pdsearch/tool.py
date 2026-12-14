@@ -222,6 +222,7 @@ def create_base_model(type, dataset, kpd_driver):
 
 def create_and_run_placebo_models(context, treatment_variable, data_strategy, baseme):
     exprs = (
+        ("none", "prop"),
         ("linear", "prop"),
         ("linear", "+"),
         ("exp_decrease", "*"),
@@ -254,7 +255,7 @@ def create_and_run_placebo_models(context, treatment_variable, data_strategy, ba
     wb.gather(wb.output_tasks)
 
     mes = context.call_workflow(Workflow(wb), "fit-placebo")
-    return (baseme,) + mes
+    return mes
 
 
 def run_placebo_models_and_rank(
@@ -267,7 +268,7 @@ def run_placebo_models_and_rank(
         ctx=context,
         models=[me.model for me in mes],
         results=[me.modelfit_results for me in mes],
-        ref_model=mes[0].model,
+        ref_model=mes[0].model,  # This is the no-PDP model
         rank_type='bic_mixed',
         strictness=strictness,
         parameter_uncertainty_method=parameter_uncertainty_method,
@@ -320,7 +321,7 @@ def create_and_run_drug_effect_models(
             # so add linear if not binary
             mfl = mfl + ModelFeatures.create("DIRECTEFFECT(LINEAR)")
     else:
-        mfl = ModelFeatures.create(search_space)
+        mfl = ModelFeatures.create(search_space) + ModelFeatures.create("DIRECTEFFECT(NONE)")
 
     n_models = 0
     wb = WorkflowBuilder()
@@ -362,12 +363,18 @@ def run_drug_effect_models(
         context, treatment_variable, data_strategy, type, search_space, baseme
     )
 
+    for me in mes:
+        E = me.model.statements.find_assignment("E")
+        if E.expression == 0:
+            refmodel = me.model
+            break
+
     rank_res = run_subtool(
         tool_name='modelrank',
         ctx=context,
         models=[me.model for me in mes],
         results=[me.modelfit_results for me in mes],
-        ref_model=baseme.model,
+        ref_model=refmodel,
         rank_type='bic_mixed',
         strictness=strictness,
         parameter_uncertainty_method=parameter_uncertainty_method,
