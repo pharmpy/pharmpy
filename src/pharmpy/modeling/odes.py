@@ -53,7 +53,7 @@ def _extract_params_from_symb(
     return pset[theta_name]
 
 
-def _find_noncov_theta(model, paramsymb, full=False):
+def _find_noncov_theta(model: Model, paramsymb: Expr, full: bool = False) -> Expr:
     # Deterministic function to find the main theta in the expression for parasymb
     # Set full to True if already providing a full expression
     # Find subexpression with as few thetas and covariates as possible
@@ -142,7 +142,7 @@ def add_individual_parameter(
 
 def _add_parameter(
     model: Model, name: str, init: float = 0.1, lower: float = 0, upper: float | None = None
-):
+) -> tuple[Model, Expr]:
     pops = create_symbol(model, f'POP_{name}')
     model = add_population_parameter(model, pops.name, init, lower=lower, upper=upper)
     symb = create_symbol(model, name)
@@ -413,7 +413,7 @@ def set_zero_order_elimination(model: Model) -> Model:
     return model
 
 
-def _get_pk_observations(model):
+def _get_pk_observations(model: Model):
     # FIXME: assumes PK is the first dependent variable, use datainfo annotation when implemented
     dv = get_dv_symbol(model, dv=None).name
     return get_observations(model, dv=dv)
@@ -677,7 +677,7 @@ def set_mixed_mm_fo_elimination(model: Model) -> Model:
     return model
 
 
-def _do_michaelis_menten_elimination(model: Model, combined: bool = False):
+def _do_michaelis_menten_elimination(model: Model, combined: bool = False) -> Model:
     sset = model.statements
     odes = sset.ode_system
     assert isinstance(odes, CompartmentalSystem)
@@ -739,7 +739,7 @@ def _do_michaelis_menten_elimination(model: Model, combined: bool = False):
     return model
 
 
-def _rename_parameter(model: Model, old_name, new_name):
+def _rename_parameter(model: Model, old_name: str, new_name: str) -> Model:
     model = rename_symbols(model, {f'ETA_{old_name}': f'ETA_{new_name}'})
     statements = model.statements
     rvs = model.random_variables
@@ -780,7 +780,7 @@ def _rename_parameter(model: Model, old_name, new_name):
             newparam = p
         new.append(newparam)
     parameters = Parameters.create(new)
-    statements = statements.subs({old_name: new_name})
+    statements = statements.subs({Expr.symbol(old_name): Expr.symbol(new_name)})
     model = model.replace(statements=statements, parameters=parameters, random_variables=rvs)
     return model
 
@@ -2262,7 +2262,7 @@ def add_peripheral_compartment(model: Model, name: str | None = None) -> Model:
         cl, vc = s.expression.as_numer_denom()
     # Heuristic to handle the MM case
     if vc.is_mul():
-        vc = vc.args[0]
+        vc = vc.expr_args[0]
 
     cb = CompartmentalSystemBuilder(odes)
 
@@ -2274,10 +2274,10 @@ def add_peripheral_compartment(model: Model, name: str | None = None) -> Model:
         if vc != 1:
             # Heuristic to handle the Mixed MM-FO case
             if cl.is_add():
-                cl1 = cl.args[0]
+                cl1 = cl.expr_args[0]
                 assert isinstance(cl1, Expr)
                 if cl1.is_mul():
-                    cl = cl1.args[0]
+                    cl = cl1.expr_args[0]
             pop_cl = _find_noncov_theta(model, cl)
             pop_vc = _find_noncov_theta(model, vc)
             pop_cl_init = model.parameters[pop_cl].init
