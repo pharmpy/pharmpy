@@ -70,3 +70,17 @@ def create_drug_effect_model(
     model = set_description(model, model.description + f"; {feature}")
     me = ModelEntry.create(model=model, parent=base_model)
     return me
+
+
+def create_placebo_search_space() -> tuple[tuple[str, str], ...]:
+    exprs = (
+        ("none", "prop"),
+        ("linear", "prop"),
+        ("linear", "+"),
+        ("exp_decrease", "*"),
+        ("exp_approach_to_new_SS", "+"),
+        ("tmax", "prop"),
+        ("tmax", "+"),
+        ("inverse_bateman", "*"),
+    )
+    return exprs

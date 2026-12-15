@@ -32,7 +32,12 @@ from pharmpy.tools.modelfit import create_fit_workflow
 from pharmpy.tools.run import run_subtool, summarize_modelfit_results
 from pharmpy.workflows import ModelEntry, ModelfitResults, Task, Workflow, WorkflowBuilder
 
-from .models import create_drug_effect_model, create_placebo_model, set_baseline_inits
+from .models import (
+    create_drug_effect_model,
+    create_placebo_model,
+    create_placebo_search_space,
+    set_baseline_inits,
+)
 from .results import PDSearchResults
 
 
@@ -206,20 +211,6 @@ def create_base_model(type, dataset, kpd_driver):
         model = set_baseline_inits(model)
     model = convert_model(model, 'nonmem')  # FIXME: Workaround for results retrieval system
     return model
-
-
-def create_placebo_search_space():
-    exprs = (
-        ("none", "prop"),
-        ("linear", "prop"),
-        ("linear", "+"),
-        ("exp_decrease", "*"),
-        ("exp_approach_to_new_SS", "+"),
-        ("tmax", "prop"),
-        ("tmax", "+"),
-        ("inverse_bateman", "*"),
-    )
-    return exprs
 
 
 def create_and_run_placebo_models(context, treatment_variable, data_strategy, baseme):
