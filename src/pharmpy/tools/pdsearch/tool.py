@@ -26,7 +26,6 @@ from pharmpy.modeling import (
     set_description,
     set_initial_estimates,
     set_name,
-    set_placebo_model,
     set_proportional_error_model,
     unfix_parameters,
 )
@@ -36,6 +35,7 @@ from pharmpy.tools.modelfit import create_fit_workflow
 from pharmpy.tools.run import run_subtool, summarize_modelfit_results
 from pharmpy.workflows import ModelEntry, ModelfitResults, Task, Workflow, WorkflowBuilder
 
+from .models import create_placebo_model
 from .results import PDSearchResults
 
 
@@ -223,7 +223,7 @@ def create_base_model(type, dataset, kpd_driver):
     return model
 
 
-def create_and_run_placebo_models(context, treatment_variable, data_strategy, baseme):
+def create_placebo_search_space():
     exprs = (
         ("none", "prop"),
         ("linear", "prop"),
@@ -234,6 +234,11 @@ def create_and_run_placebo_models(context, treatment_variable, data_strategy, ba
         ("tmax", "+"),
         ("inverse_bateman", "*"),
     )
+    return exprs
+
+
+def create_and_run_placebo_models(context, treatment_variable, data_strategy, baseme):
+    exprs = create_placebo_search_space()
     context.log_info(f"Running {len(exprs)} placebo/disease progression models.")
     if data_strategy == 'full':
         current_me = baseme
@@ -412,24 +417,6 @@ def run_drug_effect_models_exhaustive(
     )
 
     return rank_res
-
-
-def create_placebo_model(expr, op, i, baseme):
-    base_model = baseme.model
-
-    model = update_initial_estimates(base_model, baseme.modelfit_results)
-    model = set_placebo_model(model, expr, op)
-    if op == '*':
-        txtop = 'mult'
-    elif op == '+':
-        txtop = 'add'
-    else:
-        txtop = op
-
-    model = set_name(model, f"placebo_{i}")
-    model = set_description(model, model.description + f"; PLACEBO({expr.upper()} {txtop})")
-    me = ModelEntry.create(model=model, parent=base_model)
-    return me
 
 
 def create_drug_effect_model(treatment_variable, type, feature, i, baseme):

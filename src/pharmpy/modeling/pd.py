@@ -33,6 +33,9 @@ from .error import set_proportional_error_model
 from .odes import add_individual_parameter, set_initial_estimates
 
 PDTypes = Literal['linear', 'emax', 'sigmoid', 'step', 'loglin', 'exp', 'none']
+PlaceboTypes = Literal[
+    'linear', 'exp_decrease', 'tmax', 'exp_approach_to_new_SS', 'inverse_bateman', 'none'
+]
 
 
 def add_effect_compartment(model: Model, expr: PDTypes, variable: str | None = None) -> Model:
@@ -609,9 +612,7 @@ def set_baseline_effect(model: Model, expr: str = 'const') -> Model:
 
 def set_placebo_model(
     model: Model,
-    expr: Literal[
-        'linear', 'exp_decrease', 'tmax', 'exp_approach_to_new_SS', 'inverse_bateman', 'none'
-    ],
+    expr: PlaceboTypes,
     operator: Literal['*', '+', 'prop'] = '*',
 ) -> Model:
     r"""Add a placebo or disease progression effect to a model.
