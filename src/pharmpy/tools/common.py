@@ -49,7 +49,7 @@ def update_initial_estimates(
     pe = dict(modelfit_results.parameter_estimates)
     if max_theta:
         for theta in get_thetas(model):
-            if pe[theta.name] > 1000000:
+            if theta.name in pe and pe[theta.name] > 1000000:
                 pe[theta.name] = 10000
 
     model = set_initial_estimates(
