@@ -820,7 +820,7 @@ def _is_close_to_bound(
     )
 
 
-def _is_near_target(x, target, zero_limit, significant_digits):
+def _is_near_target(x: float, target: float, zero_limit: float, significant_digits: int):
     if target == 0:
         return abs(x) < abs(zero_limit)
     else:
