@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: None
 # SPDX-License-Identifier: CC0-1.0
 # Direct dependencies
-pip==26.3
+pip==26.3.1
 tox==4.67.21
 # Indirect dependencies
 cachetools==8.0.5
