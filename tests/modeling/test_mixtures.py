@@ -18,3 +18,9 @@ def test_merge_models_into_mixture(load_example_model_for_test):
         "TVCL", Expr.piecewise(("POP_CL*WGT", "MIXNUM==1"))
     )
     assert mix2.statements[1] == Assignment.create("TVCL", Expr.piecewise(("POP_CL", "MIXNUM==2")))
+
+    mix3 = merge_models_into_mixture([model1, model2], probabilities=[0.75, 0.25])
+    assert mix3.mixture.probabilities == {1: Expr(0.75), 2: Expr(0.25)}
+
+    mix4 = merge_models_into_mixture([model1, model2], probabilities=[0.875])
+    assert mix4.mixture.probabilities == {1: Expr(0.875), 2: Expr(0.125)}

@@ -33,7 +33,9 @@ def _merge_statements(all_statements: Sequence[Statements]) -> Statements:
     return Statements.create(statements)
 
 
-def merge_models_into_mixture(models: Sequence[Model]) -> Model:
+def merge_models_into_mixture(
+    models: Sequence[Model], probabilities: Sequence[Expr | str | float] | None = None
+) -> Model:
     """Merge multiple models into a single mixture model.
 
     All names of parameters, random variables, etc will have to match between the models, i.e.
@@ -45,6 +47,10 @@ def merge_models_into_mixture(models: Sequence[Model]) -> Model:
     ----------
     models : Sequence[Model]
         Multiple Pharmpy models
+    probabilities : Sequence[Expr | str | float] | None
+        Probabilities in order to assign to each mixture. Either give all
+        probabilities or leave one out to assign the remaining probability.
+        None to set the default.
 
     Returns
     -------
@@ -79,6 +85,12 @@ def merge_models_into_mixture(models: Sequence[Model]) -> Model:
         raise ValueError("Cannot create a mixture model from one single model")
     elif len(models) > 2:
         raise NotImplementedError("Mixture models with more than 2 mixtures not yet supported")
+
+    if probabilities is not None and len(probabilities) not in {len(models), len(models) - 1}:
+        raise ValueError(
+            "Invalid number of probabilities given. Must be equal to or one less than "
+            "the number of models"
+        )
 
     ode_systems = [model.statements.ode_system for model in models]
     if not all_equal(ode_systems):
@@ -120,9 +132,17 @@ def merge_models_into_mixture(models: Sequence[Model]) -> Model:
                 else:
                     raise ValueError(f"Unknown symbol {sym}")
 
-    pmix = Parameter.create("PMIX1", init=0.5, lower=0.0, upper=1.0)
-    new_parameters += pmix
-    mixture = FiniteDistribution.create("MIXNUM", 'iiv', {1: pmix.symbol, 2: 1 - pmix.symbol})
+    if probabilities is None:
+        pmix = Parameter.create("PMIX1", init=0.5, lower=0.0, upper=1.0)
+        new_parameters += pmix
+        probs = {1: pmix.symbol, 2: 1 - pmix.symbol}
+    else:
+        probs = {}
+        for i, prob in enumerate(probabilities, start=1):
+            probs[i] = Expr(prob)
+        if len(probabilities) < len(models):
+            probs[i + 1] = 1 - Expr(prob)  # FIXME: Supporting only 2 mixtures
+    mixture = FiniteDistribution.create("MIXNUM", 'iiv', probs)
 
     model = models[0].replace(
         statements=merged,
