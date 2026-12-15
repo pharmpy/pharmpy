@@ -118,3 +118,18 @@ def pandas_from_dict(d: dict[str, Any]) -> pd.Series | pd.DataFrame:
     if d['is_series']:
         df = df.iloc[:, 0]
     return df
+
+
+def mean_of_group_variances(s: pd.Series, by: str) -> float:
+    variance = (s.groupby(by).std() ** 2).mean()
+    return float(variance)  # pyright: ignore [reportArgumentType]
+
+
+def mean_of_group_means(s: pd.Series, by: str) -> float:
+    mean = s.groupby(by).mean().mean()  # pyright: ignore [reportAttributeAccessIssue]
+    return float(mean)  # pyright: ignore [reportArgumentType]
+
+
+def median_of_group_medians(s: pd.Series, by: str) -> float:
+    median = s.groupby(by).median().median()
+    return float(median)

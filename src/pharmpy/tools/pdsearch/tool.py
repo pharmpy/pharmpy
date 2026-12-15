@@ -2,7 +2,6 @@
 #
 # SPDX-License-Identifier: LGPL-3.0-or-later
 
-import math
 from pathlib import Path
 from typing import Literal
 
@@ -24,7 +23,6 @@ from pharmpy.modeling import (
     is_binary,
     set_baseline_effect,
     set_description,
-    set_initial_estimates,
     set_name,
     set_proportional_error_model,
     unfix_parameters,
@@ -35,7 +33,7 @@ from pharmpy.tools.modelfit import create_fit_workflow
 from pharmpy.tools.run import run_subtool, summarize_modelfit_results
 from pharmpy.workflows import ModelEntry, ModelfitResults, Task, Workflow, WorkflowBuilder
 
-from .models import create_placebo_model
+from .models import create_placebo_model, set_baseline_inits
 from .results import PDSearchResults
 
 
@@ -169,16 +167,6 @@ def create_workflow(
     return Workflow(wb)
 
 
-def _calc_pd_inits_from_data(model):
-    idc = model.datainfo.id_column.name
-    obs = get_observations(model)
-    theta_init = obs.groupby(idc).median().median()
-    variance = (obs.groupby(idc).std() ** 2).mean()
-    mean = obs.groupby(idc).mean().mean()
-    omega_init = math.log(1 + variance / mean**2)
-    return theta_init, omega_init
-
-
 def start_pdsearch(context, input, type, kpd_driver, results) -> ModelEntry:
     context.log_info("Starting pdsearch")
     if isinstance(input, Model):
@@ -187,8 +175,7 @@ def start_pdsearch(context, input, type, kpd_driver, results) -> ModelEntry:
             context.store_input_model_entry(input_me)
             model = set_baseline_effect(input)
             model = add_iiv(model, ["B"], "exp")
-            theta_init, omega_init = _calc_pd_inits_from_data(model)
-            model = set_initial_estimates(model, {"POP_B": theta_init, "IIV_B": omega_init})
+            model = set_baseline_inits(model)
             model = set_name(model, "start")
             model = set_description(model, "BASELINE(CONST)")
             me = ModelEntry.create(model=model)
@@ -217,8 +204,7 @@ def create_base_model(type, dataset, kpd_driver):
     model = set_proportional_error_model(model, zero_protection=False)
     model = add_iiv(model, ["B"], "exp")
     if isinstance(dataset, Path):
-        theta_init, omega_init = _calc_pd_inits_from_data(model)
-        model = set_initial_estimates(model, {"POP_B": theta_init, "IIV_B": omega_init})
+        model = set_baseline_inits(model)
     model = convert_model(model, 'nonmem')  # FIXME: Workaround for results retrieval system
     return model
 
