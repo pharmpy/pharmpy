@@ -10,6 +10,7 @@ from pharmpy.internals.df import (
     mean_of_group_variances,
     median_of_group_medians,
 )
+from pharmpy.mfl import ModelFeature, ModelFeatures
 from pharmpy.model import Model
 from pharmpy.modeling import (
     get_observations,
@@ -18,6 +19,7 @@ from pharmpy.modeling import (
     set_name,
     set_placebo_model,
 )
+from pharmpy.modeling.mfl import generate_transformations
 from pharmpy.modeling.pd import PlaceboTypes
 from pharmpy.tools.common import update_initial_estimates
 from pharmpy.workflows import ModelEntry
@@ -50,5 +52,21 @@ def create_placebo_model(
 
     model = set_name(model, f"placebo_{i}")
     model = set_description(model, model.description + f"; PLACEBO({expr.upper()} {txtop})")
+    me = ModelEntry.create(model=model, parent=base_model)
+    return me
+
+
+def create_drug_effect_model(
+    treatment_variable: str, type: str, feature: ModelFeature, i: int, baseme: ModelEntry
+) -> ModelEntry:
+    if not treatment_variable and type == 'kpd':
+        treatment_variable = 'KPD'
+    base_model = baseme.model
+    model = update_initial_estimates(base_model, baseme.modelfit_results, max_theta=True)
+    mfl = ModelFeatures.create([feature])
+    func = generate_transformations(mfl)[0]
+    model = func(model, variable=treatment_variable)
+    model = set_name(model, f"drug_effect_{i}")
+    model = set_description(model, model.description + f"; {feature}")
     me = ModelEntry.create(model=model, parent=base_model)
     return me

@@ -27,13 +27,12 @@ from pharmpy.modeling import (
     set_proportional_error_model,
     unfix_parameters,
 )
-from pharmpy.modeling.mfl import generate_transformations
-from pharmpy.tools.common import create_plots, table_final_eta_shrinkage, update_initial_estimates
+from pharmpy.tools.common import create_plots, table_final_eta_shrinkage
 from pharmpy.tools.modelfit import create_fit_workflow
 from pharmpy.tools.run import run_subtool, summarize_modelfit_results
 from pharmpy.workflows import ModelEntry, ModelfitResults, Task, Workflow, WorkflowBuilder
 
-from .models import create_placebo_model, set_baseline_inits
+from .models import create_drug_effect_model, create_placebo_model, set_baseline_inits
 from .results import PDSearchResults
 
 
@@ -403,20 +402,6 @@ def run_drug_effect_models_exhaustive(
     )
 
     return rank_res
-
-
-def create_drug_effect_model(treatment_variable, type, feature, i, baseme):
-    if not treatment_variable and type == 'kpd':
-        treatment_variable = 'KPD'
-    base_model = baseme.model
-    model = update_initial_estimates(base_model, baseme.modelfit_results, max_theta=True)
-    mfl = ModelFeatures.create([feature])
-    func = generate_transformations(mfl)[0]
-    model = func(model, variable=treatment_variable)
-    model = set_name(model, f"drug_effect_{i}")
-    model = set_description(model, model.description + f"; {feature}")
-    me = ModelEntry.create(model=model, parent=base_model)
-    return me
 
 
 def postprocess(context, data_strategy, rank_res, rank_res2):
