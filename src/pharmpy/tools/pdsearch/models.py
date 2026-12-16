@@ -13,7 +13,9 @@ from pharmpy.internals.df import (
 from pharmpy.mfl import ModelFeature, ModelFeatures
 from pharmpy.model import Model
 from pharmpy.modeling import (
+    add_iiv,
     get_observations,
+    set_baseline_effect,
     set_description,
     set_initial_estimates,
     set_name,
@@ -22,7 +24,7 @@ from pharmpy.modeling import (
 from pharmpy.modeling.mfl import generate_transformations
 from pharmpy.modeling.pd import PlaceboTypes
 from pharmpy.tools.common import update_initial_estimates
-from pharmpy.workflows import ModelEntry
+from pharmpy.workflows import ModelEntry, ModelfitResults
 
 
 def set_baseline_inits(model: Model) -> Model:
@@ -34,6 +36,16 @@ def set_baseline_inits(model: Model) -> Model:
     omega_init = math.log(1 + variance / mean**2)
     model = set_initial_estimates(model, {"POP_B": theta_init, "IIV_B": omega_init})
     return model
+
+
+def create_pkpd_base_model(model: Model, results: ModelfitResults) -> ModelEntry:
+    model = set_baseline_effect(model)
+    model = add_iiv(model, ["B"], "exp")
+    model = set_baseline_inits(model)
+    model = set_name(model, "start")
+    model = set_description(model, "BASELINE(CONST)")
+    me = ModelEntry.create(model=model)
+    return me
 
 
 def create_placebo_model(

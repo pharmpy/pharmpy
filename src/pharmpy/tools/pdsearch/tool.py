@@ -21,7 +21,6 @@ from pharmpy.modeling import (
     get_observations,
     get_sigmas,
     is_binary,
-    set_baseline_effect,
     set_description,
     set_name,
     set_proportional_error_model,
@@ -34,6 +33,7 @@ from pharmpy.workflows import ModelEntry, ModelfitResults, Task, Workflow, Workf
 
 from .models import (
     create_drug_effect_model,
+    create_pkpd_base_model,
     create_placebo_model,
     create_placebo_search_space,
     set_baseline_inits,
@@ -177,12 +177,7 @@ def start_pdsearch(context, input, type, kpd_driver, results) -> ModelEntry:
         if type == 'pkpd':
             input_me = ModelEntry.create(input, modelfit_results=results)
             context.store_input_model_entry(input_me)
-            model = set_baseline_effect(input)
-            model = add_iiv(model, ["B"], "exp")
-            model = set_baseline_inits(model)
-            model = set_name(model, "start")
-            model = set_description(model, "BASELINE(CONST)")
-            me = ModelEntry.create(model=model)
+            me = create_pkpd_base_model(input)
         else:
             model = set_name(input, "start")
             model = set_description(model, "BASELINE(CONST)")
