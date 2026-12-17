@@ -7,7 +7,7 @@ tox==4.68.4
 cachetools==8.0.5
 chardet==7.7.0
 colorama==0.4.6
-distlib==0.4.4
+distlib==0.4.5
 filelock==4.5.3
 packaging==26.4
 platformdirs==4.14.10
