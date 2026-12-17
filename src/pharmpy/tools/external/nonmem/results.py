@@ -359,9 +359,9 @@ class ModelfitResultsProxy:
         subproblem = -1 if self.subproblem is None else self.subproblem
         try:
             df = self.status.eta_shrinkage[subproblem]
-            if df is None:
+            # FIXME: Need parsing of multiple shrinkages in mixture model
+            if df is None or len(df.columns) != len(df.columns.unique()):
                 return None
-
             return (
                 (df / 100)
                 .rename(
@@ -379,7 +379,7 @@ class ModelfitResultsProxy:
         subproblem = -1 if self.subproblem is None else self.subproblem
         try:
             df = self.status.eps_shrinkage[subproblem]
-            if df is None:
+            if df is None or len(df.columns) != len(df.columns.unique()):
                 return None
 
             return (
