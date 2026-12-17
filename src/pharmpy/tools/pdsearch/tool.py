@@ -31,6 +31,7 @@ from pharmpy.tools.modelfit import create_fit_workflow
 from pharmpy.tools.run import run_subtool, summarize_modelfit_results
 from pharmpy.workflows import ModelEntry, ModelfitResults, Task, Workflow, WorkflowBuilder
 
+from .ima import run_ima
 from .models import (
     create_drug_effect_model,
     create_pkpd_base_model,
@@ -46,7 +47,7 @@ def create_workflow(
     type: Literal['pkpd', 'pd', 'kpd'],
     treatment_variable: str | None = None,
     kpd_driver: Literal['ir', 'amount'] = 'ir',
-    algorithm: Literal['stepwise', 'exhaustive_stepwise'] = 'stepwise',
+    algorithm: Literal['stepwise', 'exhaustive_stepwise', 'ima'] = 'stepwise',
     data_strategy: Literal['full', 'partial', 'fix'] = 'full',
     search_space: str | None = None,
     results: ModelfitResults | None = None,
@@ -87,6 +88,13 @@ def create_workflow(
 
     """
     wb = WorkflowBuilder(name="pdsearch")
+
+    if algorithm == 'ima':
+        run_ima_task = Task(
+            'run_ima', run_ima, input, results, strictness, parameter_uncertainty_method
+        )
+        wb.add_task(run_ima_task)
+        return Workflow(wb)
 
     # Needs to be done client side
     if isinstance(input, str):

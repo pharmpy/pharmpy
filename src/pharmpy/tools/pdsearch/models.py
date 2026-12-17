@@ -69,7 +69,7 @@ def create_placebo_model(
 
 
 def create_drug_effect_model(
-    treatment_variable: str, type: str, feature: ModelFeature, i: int, baseme: ModelEntry
+    treatment_variable: str | None, type: str, feature: ModelFeature, i: int, baseme: ModelEntry
 ) -> ModelEntry:
     if not treatment_variable and type == 'kpd':
         treatment_variable = 'KPD'
