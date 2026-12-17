@@ -57,7 +57,7 @@ def create_workflow(
     return wf
 
 
-def create_fit_workflow(modelentries=None, n=None):
+def create_fit_workflow(modelentries=None, n=None, gather: bool = False):
     execute_model = retrieve_from_database_or_execute_model_with_tool()
 
     wb = WorkflowBuilder()
@@ -77,6 +77,8 @@ def create_fit_workflow(modelentries=None, n=None):
         for i, model_entry in enumerate(modelentries):
             task = Task(f'run{i}', execute_model, model_entry)
             wb.add_task(task)
+    if gather:
+        wb.gather(wb.output_tasks)
     return Workflow(wb)
 
 
