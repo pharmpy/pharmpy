@@ -24,7 +24,7 @@ from pharmpy.modeling import (
 from pharmpy.modeling.mfl import generate_transformations
 from pharmpy.modeling.pd import PlaceboTypes
 from pharmpy.tools.common import update_initial_estimates
-from pharmpy.workflows import ModelEntry, ModelfitResults
+from pharmpy.workflows import ModelEntry
 
 
 def set_baseline_inits(model: Model) -> Model:
@@ -38,7 +38,7 @@ def set_baseline_inits(model: Model) -> Model:
     return model
 
 
-def create_pkpd_base_model(model: Model, results: ModelfitResults) -> ModelEntry:
+def create_pkpd_base_model(model: Model) -> ModelEntry:
     model = set_baseline_effect(model)
     model = add_iiv(model, ["B"], "exp")
     model = set_baseline_inits(model)
