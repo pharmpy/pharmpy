@@ -751,8 +751,14 @@ class Model(Immutable):
         if other.dataset is None:
             return False
 
-        # NOTE: Rely on duck-typing here (?)
-        return self.dataset.equals(other.dataset)
+        try:
+            pd.testing.assert_frame_equal(
+                self.dataset, other.dataset, check_dtype=False, check_exact=True
+            )
+        except AssertionError:
+            return False
+
+        return True
 
     @property
     def description(self) -> str:

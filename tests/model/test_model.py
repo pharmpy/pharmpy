@@ -306,6 +306,14 @@ def test_has_same_dataset_as(load_example_model_for_test):
     model2 = Model.create('model2', dataset=pd.DataFrame({'b': [1, 2, 3]}))
     assert not model1.has_same_dataset_as(model2)
 
+    model1 = Model.create('model1', dataset=pd.DataFrame({'a': [1, 2, 3]}))
+    model2 = Model.create('model2', dataset=pd.DataFrame({'a': [1, 2, 3]}))
+    assert model1.has_same_dataset_as(model2)
+
+    model1 = Model.create('model1', dataset=pd.DataFrame({'a': [1.0, 2.0, 3.0]}))
+    model2 = Model.create('model2', dataset=pd.DataFrame({'a': [1, 2, 3]}))
+    assert model1.has_same_dataset_as(model2)
+
 
 def test_write_files():
     model = Model.create('model')
