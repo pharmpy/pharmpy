@@ -10,7 +10,7 @@ colorama==0.4.6
 distlib==0.4.5
 filelock==4.5.3
 packaging==26.4
-platformdirs==4.14.10
+platformdirs==4.15.1
 pluggy==1.7.0
 pyproject-api==1.14.0
 virtualenv==21.17.5
