@@ -7,7 +7,11 @@ from pandas.testing import assert_frame_equal, assert_series_equal
 
 from pharmpy.deps import numpy as np
 from pharmpy.deps import pandas as pd
-from pharmpy.internals.df import pandas_from_dict, pandas_to_dict
+from pharmpy.internals.df import (
+    canonicalize_dataframe_for_hashing,
+    pandas_from_dict,
+    pandas_to_dict,
+)
 
 
 @pytest.mark.parametrize(
@@ -51,3 +55,39 @@ def test_round_trip(obj):
     else:
         func = assert_series_equal
     func(out_obj, obj, check_exact=True)
+
+
+@pytest.mark.parametrize(
+    'tp_in,a_in,tp_out,a_out',
+    [
+        ('int8', (-128, 2, 127), 'float64', (-128.0, 2.0, 127.0)),
+        ('uint8', (2, 3, 255), 'float64', (2.0, 3.0, 255.0)),
+        ('int16', (-32768, 0, 1, 32767), 'float64', (-32768.0, 0.0, 1.0, 32767.0)),
+        ('uint16', (0, 56, 65535), 'float64', (0.0, 56.0, 65535.0)),
+        (
+            'int32',
+            (-2147483648, 2147483647, 0, -1),
+            'float64',
+            (-2147483648.0, 2147483647.0, 0.0, -1.0),
+        ),
+        ('uint32', (0, 4294967295), 'float64', (0.0, 4294967295.0)),
+        ('int64', (-1, 0, 1), 'float64', (-1.0, 0, 1.0)),
+        ('int64', (2**53 + 1,), 'int64', (2**53 + 1,)),
+        ('int64', (-(2**53) - 1,), 'int64', (-(2**53) - 1,)),
+        ('int64', (-(2**53),), 'float64', (float(-(2**53)),)),
+        ('uint64', (0, 1, 2), 'float64', (0, 1.0, 2.0)),
+        ('uint64', (2**53 + 1,), 'int64', (2**53 + 1,)),
+        ('uint64', (2**53,), 'float64', (float(2**53),)),
+        ('uint64', (2**63 - 1,), 'int64', (2**63 - 1,)),
+        ('uint64', (2**63,), 'uint64', (2**63,)),
+        ('uint64', (2**64 - 1,), 'uint64', (2**64 - 1,)),
+        ('float16', (1.5, 2.25, -1.0), 'float64', (1.5, 2.25, -1.0)),
+        ('float32', (1.5, 2.25, -1.0), 'float64', (1.5, 2.25, -1.0)),
+        ('float64', (1.5, 2.25, -1.0), 'float64', (1.5, 2.25, -1.0)),
+    ],
+)
+def test_canonicalize_dataframe_for_hashing(tp_in, a_in, tp_out, a_out):
+    df = pd.DataFrame({'col': a_in}, dtype=tp_in)
+    df2 = canonicalize_dataframe_for_hashing(df)
+    correct = pd.DataFrame({'col': a_out}, dtype=tp_out)
+    pd.testing.assert_frame_equal(df2, correct, check_dtype=True, check_exact=True)

@@ -36,6 +36,37 @@ def hash_df_fs(df: pd.DataFrame) -> str:
     return h.hexdigest()
 
 
+def canonicalize_dataframe_for_hashing(df):
+    SMALL_TYPES = {'int8', 'int16', 'int32', 'uint8', 'uint16', 'uint32', 'float16', 'float32'}
+    MAX_EXACT_FLOAT64_INT = 1 << 53
+    MAX_INT64 = 2**63 - 1
+    conversion = {}
+    for col, dtype in df.dtypes.items():
+        if dtype.name in SMALL_TYPES:
+            conversion[col] = 'float64'
+        elif dtype.name == 'int64':
+            to_type = 'float64'
+            lowest = df[col].min()
+            if lowest < -MAX_EXACT_FLOAT64_INT:
+                to_type = None
+            else:
+                highest = df[col].max()
+                if highest > MAX_EXACT_FLOAT64_INT:
+                    to_type = None
+            if to_type is not None:
+                conversion[col] = to_type
+        elif dtype.name == 'uint64':
+            highest = df[col].max()
+            if highest <= MAX_EXACT_FLOAT64_INT:
+                conversion[col] = 'float64'
+            elif highest <= MAX_INT64:
+                conversion[col] = 'int64'
+    if conversion:
+        df = df.astype(conversion)
+
+    return df
+
+
 def create_series(x, name: str) -> pd.Series:
     """Create a pandas series with index starting from 1."""
     ser = pd.Series(x, name=name, index=range(1, len(x) + 1))
