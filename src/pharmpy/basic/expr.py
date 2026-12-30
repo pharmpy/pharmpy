@@ -10,6 +10,7 @@ from typing import Self
 from pharmpy.deps import symengine, sympy, sympy_printing
 from pharmpy.internals.expr.assumptions import assume_all
 from pharmpy.internals.expr.leaves import free_images_and_symbols
+from pharmpy.internals.expr.srepr import parse_srepr
 from pharmpy.internals.expr.subs import subs
 
 
@@ -178,7 +179,7 @@ class Expr:
 
     @classmethod
     def deserialize(cls, s: str) -> Expr:
-        return cls(sympy.parse_expr(s))
+        return cls(parse_srepr(s))
 
     def unicode(self) -> str:
         s = sympy.pretty(sympy.sympify(self._expr), wrap_line=False, use_unicode=True)
@@ -404,7 +405,7 @@ class BooleanExpr:
 
     @classmethod
     def deserialize(cls, s: str) -> BooleanExpr:
-        return cls(sympy.parse_expr(s))
+        return cls(parse_srepr(s))
 
     @property
     def free_symbols(self) -> set[Expr]:
