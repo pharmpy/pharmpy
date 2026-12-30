@@ -10,6 +10,7 @@ from typing import overload
 
 from pharmpy.deps import numpy as np
 from pharmpy.deps import symengine, sympy
+from pharmpy.internals.expr.srepr import parse_srepr
 
 from .expr import Expr
 
@@ -146,7 +147,7 @@ class Matrix:
 
     @classmethod
     def deserialize(cls, s) -> Matrix:
-        return cls(sympy.parse_expr(s))
+        return cls(parse_srepr(s))
 
     def is_symmetric(self) -> bool | None:
         return self._m.is_symmetric

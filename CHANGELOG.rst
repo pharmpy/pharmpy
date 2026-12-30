@@ -12,6 +12,11 @@ New features
 * Add :code:`modeling.merge_models_into_mixture`
 * Let :code:`fix_parameters` and :code:`unfix_parameters` without any parameters given fix or unfix all parameters.
 
+Bugfixes
+========
+
+* Don't evaluate serialized expressions, e.g. from a .datainfo file, as Python code
+
 .. _2.4.0:
 
 2.4.0 (2026-11-19)
